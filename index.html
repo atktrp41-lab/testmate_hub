@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="muji">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TestMate Hub" />
+  <title>TestMate Hub - テスト管理＆暗記周回＆ポモドーロ</title>
+  <!-- Google Fonts（オフライン時はシステムフォントへフォールバック） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@400;600;700;800&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       1. ベースリセット & 横スクロール完全防止 & 共通CSS変数
+    ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    :root {
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --font-body: var(--font-sans);
+      --font-heading: var(--font-sans);
+      --bg-page: #f6f3ec;
+      --bg-pattern: none;
+      --bg-pattern-size: auto;
+      --bg-card: #fcfbf7;
+      --bg-surface: #ede8dc;
+      --bg-nav: rgba(246, 243, 236, 0.95);
+      --text-main: #2c2a27;
+      --text-muted: #6e6960;
+      --border-color: #d6cfc2;
+      --border-width: 1px;
+      --border-style: solid;
+      --accent: #8b6f47;
+      --accent-text: #fcfbf7;
+      --accent-soft: rgba(139, 111, 71, 0.13);
+      --accent-2: #4a453e;
+      --danger: #c04838;
+      --danger-soft: rgba(192, 72, 56, 0.13);
+      --success: #3d6347;
+      --success-soft: rgba(61, 99, 71, 0.14);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 2px 8px rgba(44, 42, 39, 0.06);
+      --card-backdrop: none;
+      --glow: none;
+    }
+
+    /* =========================================================================
+       2. 6つの厳選テーマ定義
+    ========================================================================= */
+
+    /* 1. 無印クラフト (Light) */
+    [data-theme="muji"] {
+      --bg-page: #f6f3ec;
+      --bg-pattern:
+        linear-gradient(to right, rgba(139, 111, 71, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 111, 71, 0.08) 1px, transparent 1px);
+      --bg-pattern-size: 20px 20px;
+      --bg-card: #fcfbf7;
+      --bg-surface: #ede8dc;
+      --bg-nav: rgba(246, 243, 236, 0.96);
+      --text-main: #2c2a27;
+      --text-muted: #6e6960;
+      --border-color: #d6cfc2;
+      --accent: #8b6f47;
+      --accent-text: #fcfbf7;
+      --accent-soft: rgba(139, 111, 71, 0.14);
+      --accent-2: #3d3934;
+      --danger: #b84233;
+      --danger-soft: rgba(184, 66, 51, 0.12);
+      --success: #3d6347;
+      --success-soft: rgba(61, 99, 71, 0.14);
+      --radius: 8px;
+      --radius-sm: 5px;
+      --shadow: 0 1px 4px rgba(44, 42, 39, 0.06);
+    }
+
+    /* 3. 抹茶・和モダン (Light) */
+    [data-theme="matcha"] {
+      --font-heading: var(--font-serif);
+      --bg-page: #f5f4ee;
+      --bg-pattern: repeating-linear-gradient(45deg, rgba(61, 99, 71, 0.035) 0, rgba(61, 99, 71, 0.035) 2px, transparent 2px, transparent 12px);
+      --bg-pattern-size: auto;
+      --bg-card: #fbfaf5;
+      --bg-surface: #e6ebe2;
+      --bg-nav: rgba(245, 244, 238, 0.96);
+      --text-main: #1f2922;
+      --text-muted: #5a695d;
+      --border-color: #c4d0c2;
+      --accent: #3d6347;
+      --accent-text: #fbfaf5;
+      --accent-soft: rgba(61, 99, 71, 0.13);
+      --accent-2: #c04838;
+      --danger: #c04838;
+      --danger-soft: rgba(192, 72, 56, 0.13);
+      --success: #3d6347;
+      --success-soft: rgba(61, 99, 71, 0.14);
+      --radius: 8px;
+      --radius-sm: 5px;
+      --shadow: 0 2px 10px rgba(31, 41, 34, 0.05);
+    }
+
+    /* 9. 戦闘機 HUD (Dark) */
+    [data-theme="fighter"] {
+      --font-body: var(--font-mono);
+      --font-heading: var(--font-mono);
+      --bg-page: #050b07;
+      --bg-pattern:
+        repeating-linear-gradient(0deg, rgba(57, 255, 20, 0.03) 0px, rgba(57, 255, 20, 0.03) 1px, transparent 1px, transparent 4px),
+        linear-gradient(to right, rgba(57, 255, 20, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(57, 255, 20, 0.05) 1px, transparent 1px);
+      --bg-pattern-size: auto, 48px 48px, 48px 48px;
+      --bg-card: rgba(8, 19, 12, 0.92);
+      --bg-surface: rgba(57, 255, 20, 0.08);
+      --bg-nav: rgba(5, 11, 7, 0.96);
+      --text-main: #d8ffe4;
+      --text-muted: #68b880;
+      --border-color: rgba(57, 255, 20, 0.42);
+      --accent: #39ff14;
+      --accent-text: #041208;
+      --accent-soft: rgba(57, 255, 20, 0.16);
+      --accent-2: #ffb000;
+      --danger: #ff4d4d;
+      --danger-soft: rgba(255, 77, 77, 0.18);
+      --success: #39ff14;
+      --success-soft: rgba(57, 255, 20, 0.16);
+      --radius: 3px;
+      --radius-sm: 2px;
+      --shadow: 0 0 18px rgba(57, 255, 20, 0.08);
+      --glow: 0 0 10px rgba(57, 255, 20, 0.45);
+    }
+
+    /* 11. グラスモーフィズム (Dark) */
+    [data-theme="glass"] {
+      --bg-page: #0f172a;
+      --bg-pattern:
+        radial-gradient(at 10% 10%, rgba(129, 140, 248, 0.38) 0px, transparent 50%),
+        radial-gradient(at 90% 18%, rgba(56, 189, 248, 0.34) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(167, 139, 250, 0.32) 0px, transparent 55%);
+      --bg-pattern-size: cover;
+      --bg-card: rgba(255, 255, 255, 0.08);
+      --bg-surface: rgba(255, 255, 255, 0.12);
+      --bg-nav: rgba(15, 23, 42, 0.78);
+      --text-main: #f8fafc;
+      --text-muted: rgba(226, 232, 240, 0.74);
+      --border-color: rgba(255, 255, 255, 0.2);
+      --accent: #38bdf8;
+      --accent-text: #061326;
+      --accent-soft: rgba(56, 189, 248, 0.2);
+      --accent-2: #a78bfa;
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.2);
+      --success: #2dd4bf;
+      --success-soft: rgba(45, 212, 191, 0.2);
+      --radius: 18px;
+      --radius-sm: 11px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      --card-backdrop: blur(14px);
+      --glow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    /* 13. ブループリント (Dark) */
+    [data-theme="blueprint"] {
+      --font-body: var(--font-mono);
+      --font-heading: var(--font-mono);
+      --bg-page: #0a244d;
+      --bg-pattern:
+        linear-gradient(to right, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+        linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+      --bg-pattern-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+      --bg-card: rgba(10, 36, 77, 0.88);
+      --bg-surface: rgba(255, 255, 255, 0.1);
+      --bg-nav: rgba(8, 28, 60, 0.95);
+      --text-main: #ffffff;
+      --text-muted: #a6cbf0;
+      --border-color: rgba(255, 255, 255, 0.65);
+      --accent: #38bdf8;
+      --accent-text: #071b36;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-2: #fde047;
+      --danger: #fda4af;
+      --danger-soft: rgba(253, 164, 175, 0.2);
+      --success: #86efac;
+      --success-soft: rgba(134, 239, 172, 0.18);
+      --radius: 2px;
+      --radius-sm: 2px;
+      --shadow: none;
+    }
+
+    /* 14. RPGステータス (Dark) */
+    [data-theme="rpg"] {
+      --font-body: var(--font-mono);
+      --font-heading: var(--font-mono);
+      --bg-page: #0d0f18;
+      --bg-pattern: none;
+      --bg-card: #121526;
+      --bg-surface: #1d223d;
+      --bg-nav: rgba(13, 15, 24, 0.97);
+      --text-main: #f0f4ff;
+      --text-muted: #98a4cc;
+      --border-color: #f0f4ff;
+      --border-width: 3px;
+      --border-style: double;
+      --accent: #facc15;
+      --accent-text: #0d0f18;
+      --accent-soft: rgba(250, 204, 21, 0.18);
+      --accent-2: #38bdf8;
+      --danger: #ff6b6b;
+      --danger-soft: rgba(255, 107, 107, 0.18);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.18);
+      --radius: 4px;
+      --radius-sm: 2px;
+      --shadow: 0 0 0 2px #0d0f18;
+    }
+
+    /* =========================================================================
+       3. 共通レイアウト & コンポーネント
+    ========================================================================= */
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      background-image: var(--bg-pattern);
+      background-size: var(--bg-pattern-size);
+      background-attachment: fixed;
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, .heading-font { font-family: var(--font-heading); margin: 0; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 14px; }
+
+    .tm-card {
+      background: var(--bg-card);
+      border: var(--border-width) var(--border-style) var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: var(--card-backdrop);
+      -webkit-backdrop-filter: var(--card-backdrop);
+      position: relative;
+      max-width: 100%;
+    }
+
+    /* 戦闘機HUDコーナー装飾 */
+    [data-theme="fighter"] .tm-card::before,
+    [data-theme="fighter"] .tm-card::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+    }
+    [data-theme="fighter"] .tm-card::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+    [data-theme="fighter"] .tm-card::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+      max-width: 100%;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: var(--glow);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    /* フォーム */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .textarea { resize: vertical; line-height: 1.55; }
+    .label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+
+    /* バッジ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-muted { background: var(--bg-surface); color: var(--text-muted); border-color: var(--border-color); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+
+    /* =========================================================================
+       4. ミニマルヘッダー & スライドイン・ハンバーガーメニュー
+    ========================================================================= */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-nav);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      width: 100%;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 14px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hamburger-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .hamburger-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .brand-title-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: var(--glow);
+      flex-shrink: 0;
+    }
+    .header-view-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pomo-mini-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--glow);
+      flex-shrink: 0;
+    }
+    .pomo-mini-pill.visible { display: inline-flex; }
+
+    /* スライドイン・ナビゲーションドロワー */
+    .nav-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .nav-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 276px;
+      max-width: 82vw;
+      z-index: 56;
+      background: var(--bg-card);
+      border-right: var(--border-width) var(--border-style) var(--border-color);
+      box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
+      backdrop-filter: var(--card-backdrop);
+      -webkit-backdrop-filter: var(--card-backdrop);
+      transform: translateX(-104%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+    }
+    .nav-drawer.open {
+      transform: translateX(0);
+    }
+    .nav-drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-drawer-item:hover {
+      background: var(--bg-surface);
+    }
+    .nav-drawer-item.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: var(--glow);
+    }
+
+    /* ビュー共通ラッパー */
+    .main-wrap { padding: 16px 0 60px; display: flex; flex-direction: column; gap: 16px; }
+    .view-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* レスポンシブグリッド（横スクロールなし） */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* フィルターピル行（折り返しで横スクロールなし） */
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* =========================================================================
+       5. ホーム画面専用スタイル（サマリー＆ナビカード）
+    ========================================================================= */
+    .summary-tile {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .summary-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .summary-val { font-size: 20px; font-weight: 800; line-height: 1.2; }
+    .summary-sub { font-size: 10.5px; color: var(--text-muted); }
+
+    .home-nav-card {
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+    .home-nav-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .home-nav-card:active { transform: scale(0.98); }
+
+    /* =========================================================================
+       6. 積み上げウィジェット（6テーマ別）
+    ========================================================================= */
+    .progress-widget {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pw-info { flex: 1; min-width: 210px; }
+    .pw-visual { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+
+    .bar-track {
+      height: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      box-shadow: var(--glow);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Muji ミニノート */
+    .craft-notebook {
+      width: 116px;
+      height: 98px;
+      background: #fffdf8;
+      border: 1px solid #c9bfa9;
+      border-left: 4px solid #8b6f47;
+      border-radius: 3px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .craft-line { height: 2px; background: #e8e2d5; border-radius: 1px; }
+    .craft-line.filled { background: #3f3b36; }
+
+    /* Matcha 湯気 */
+    @keyframes steamRise {
+      0% { transform: translateY(4px); opacity: 0; }
+      50% { opacity: 0.7; }
+      100% { transform: translateY(-8px); opacity: 0; }
+    }
+    .steam-path { animation: steamRise 2.4s infinite ease-in-out; }
+    .steam-path:nth-child(2) { animation-delay: 0.8s; }
+
+    /* Blueprint 高層ビル */
+    .bp-tower-box {
+      width: 144px;
+      height: 104px;
+      border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(7, 27, 54, 0.65);
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 2px;
+      overflow-y: auto;
+    }
+    .bp-floor {
+      height: 13px;
+      flex-shrink: 0;
+      border: 1px solid rgba(56, 189, 248, 0.8);
+      background: rgba(56, 189, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .bp-floor.active {
+      border-style: dashed;
+      border-color: #fde047;
+      background: rgba(253, 224, 71, 0.14);
+      color: #fde047;
+    }
+
+    /* =========================================================================
+       7. ポモドーロステージ & フォーカス全画面
+    ========================================================================= */
+    .pomo-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: var(--border-width) var(--border-style) var(--border-color);
+      background: var(--bg-card);
+    }
+    @media (max-width: 620px) { .pomo-stage-wrap { height: 300px; } }
+    #pomoCanvas { display: block; width: 100%; height: 100%; }
+
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--bg-page);
+      background-image: var(--bg-pattern);
+      background-size: var(--bg-pattern-size);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+    }
+    .focus-stage-wrap {
+      flex: 1;
+      min-height: 260px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: var(--border-width) var(--border-style) var(--border-color);
+      position: relative;
+    }
+    #focusCanvas { display: block; width: 100%; height: 100%; }
+
+    /* =========================================================================
+       8. 暗記カード・4択・モーダル・科目ドロワー・トースト
+    ========================================================================= */
+    .flashcard {
+      min-height: 220px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .choice-btn.correct { border-color: var(--success); background: var(--success-soft); }
+    .choice-btn.wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .choice-btn.dimmed { opacity: 0.55; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-panel { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel { width: 100%; max-width: 480px; height: 100%; overflow-y: auto; padding: 20px; border-radius: 0; }
+
+    #toast-root {
+      position: fixed;
+      bottom: 18px;
+      right: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+    .toast.error { background: var(--danger); color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- ミニマルヘッダー（ハンバーガー + タイトル + 稼働中ポモドーロピルのみ） -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button class="hamburger-btn" onclick="toggleNavDrawer(true)" aria-label="メニューを開く">≡</button>
+        <button class="brand-title-btn" onclick="navigateTo('home')">
+          <span class="brand-mark">T</span>
+          <div style="min-width: 0;">
+            <div class="heading-font" style="font-size: 15px; font-weight: 800; line-height: 1.15;">TestMate Hub</div>
+            <div class="header-view-label" id="header-view-label">🏠 ホーム</div>
+          </div>
+        </button>
+      </div>
+
+      <button id="header-pomo-pill" class="pomo-mini-pill" onclick="navigateTo('pomo')" title="ポモドーロ画面へ">
+        <span>🍅</span>
+        <span id="header-pomo-time">25:00</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- スライドイン・ハンバーガーメニュー（ドロワー） -->
+  <div id="nav-drawer-backdrop" class="nav-drawer-backdrop" onclick="toggleNavDrawer(false)"></div>
+  <nav id="nav-drawer" class="nav-drawer" aria-label="メインナビゲーション">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="brand-mark">T</span>
+        <span class="heading-font" style="font-size: 15px; font-weight: 800;">メニュー</span>
+      </div>
+      <button class="btn btn-sm" onclick="toggleNavDrawer(false)" aria-label="閉じる">✕</button>
+    </div>
+
+    <div id="nav-drawer-list" style="display: flex; flex-direction: column; gap: 6px; flex: 1;">
+      <!-- JSで描画 -->
+    </div>
+
+    <div style="padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-muted);">
+      データはブラウザ内のみに保存されます
+    </div>
+  </nav>
+
+  <!-- メインコンテンツ -->
+  <main id="app-root" class="container"></main>
+
+  <!-- モーダル・科目ドロワー・フォーカス全画面・トースト -->
+  <div id="modal-root"></div>
+  <div id="focus-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 定数・6テーマ定義・ナビ定義（初期データ一切なし・完全クリーン）
+    // =========================================================================
+    const STORAGE_KEY = 'testmate_hub_clean_v3';
+
+    const NAV_ITEMS = [
+      { id: 'home',   icon: '🏠', label: 'ホーム' },
+      { id: 'manage', icon: '📅', label: 'テスト管理' },
+      { id: 'quiz',   icon: '⚡', label: '暗記・小テスト' },
+      { id: 'pomo',   icon: '🍅', label: 'ポモドーロ' },
+      { id: 'theme',  icon: '🎨', label: 'テーマ' },
+      { id: 'data',   icon: '💾', label: 'データ' }
+    ];
+
+    const THEMES = [
+      { id: 'muji',      name: '無印クラフト',       group: 'Light', unit: 'ページ', desc: '方眼紙×インク。40EXP=1行＆応援メッセージ手書き' },
+      { id: 'matcha',    name: '抹茶・和モダン',     group: 'Light', unit: '杯',     desc: '和紙×抹茶×朱印。茶碗と茶筅の渦で一服を点てる' },
+      { id: 'fighter',   name: '戦闘機 HUD',         group: 'Dark',  unit: 'KILL',   desc: '60fps実機HUD。スクランブル→ロックオン→撃墜' },
+      { id: 'glass',     name: 'グラスモーフィズム', group: 'Dark',  unit: 'グラス', desc: 'オーロラ×透過ガラス。光の雫が波紋を描いて満ちる' },
+      { id: 'blueprint', name: 'ブループリント',     group: 'Dark',  unit: 'FL',     desc: '建築設計図。高層ビル建設＆分度器製図アニメ' },
+      { id: 'rpg',       name: 'RPGステータス',      group: 'Dark',  unit: 'Lv',     desc: '白二重枠JRPG。ボスHP削り討伐＆宿屋の焚き火' }
+    ];
+
+    const CRAFT_MESSAGES = [
+      '一歩ずつ、確実に。今日積み上げた一行が、本番の自信になる。焦らず、目の前の一問に集中しよう。',
+      '量より質。理解した瞬間を大切に。静かな集中が、昨日の自分を超えていく。あと少し、このまま進もう。',
+      'ページが埋まるたび、実力は確かに伸びている。深呼吸して、自分のペースで最後までやり切ろう。'
+    ];
+
+    const PRIORITIES = ['高', '中', '低'];
+
+    const PROMPT_SCHEDULE =
+      '私のテスト日程と各科目の範囲・チェック項目を、以下の形式で1行1科目ずつ出力してください（番号やMarkdown記号は不要、区切りは半角パイプ「|」のみ）：\n日程 | 科目名 | 範囲 | チェック項目1;チェック項目2\n（例：1日目 | 英語 | Lesson 5〜6 | 単語暗記;ワーク2周）';
+
+    const PROMPT_QUIZ =
+      '以下のプリント・範囲から、テスト対策の一問一答を『問題文 | 解答 | 補足』の形式で1行1問ずつ出力してください（番号やMarkdown記号は不要。補足がない場合は『問題文 | 解答』のみ。間違えた問題や要注意問題の行頭には [✕] をつけてください。複数セットに分けたい場合は『# 科目名 / セット名』の見出し行を入れてください）。';
+
+    // =========================================================================
+    // 2. 階段式 EXP 計算エンジン
+    // =========================================================================
+    function getRequiredExpForUnit(unitIndex) {
+      if (unitIndex < 10)  return 1000;
+      if (unitIndex < 50)  return 1500;
+      if (unitIndex < 100) return 2000;
+      if (unitIndex < 150) return 2500;
+      if (unitIndex < 200) return 3000;
+      if (unitIndex < 300) return 4000;
+      if (unitIndex < 500) return 5000;
+      return 10000;
+    }
+
+    function calculateProgression(totalExp) {
+      let remaining = Math.max(0, Math.floor(totalExp || 0));
+      let completedUnits = 0;
+      while (true) {
+        const req = getRequiredExpForUnit(completedUnits);
+        if (remaining >= req) {
+          remaining -= req;
+          completedUnits++;
+        } else {
+          const percent = (remaining / req) * 100;
+          return {
+            totalExp: Math.max(0, Math.floor(totalExp || 0)),
+            completedUnits,
+            level: completedUnits + 1,
+            currentExpInUnit: remaining,
+            requiredExpForUnit: req,
+            percent,
+            percentText: percent.toFixed(1)
+          };
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. ユーティリティ & Web Audio シンセサイザー
+    // =========================================================================
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function getDaysRemaining(dateStr) {
+      if (!dateStr) return null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.05, delay = 0) {
+      if (!appData.soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playThemeCompleteSound() {
+      if (!appData.soundEnabled) return;
+      const t = appData.theme;
+      if (t === 'fighter') {
+        playTone(880, 0.12, 'sawtooth', 0.035, 0);
+        playTone(660, 0.16, 'triangle', 0.04, 0.12);
+        playTone(1046.5, 0.25, 'sine', 0.05, 0.28);
+      } else if (t === 'rpg') {
+        playTone(523.25, 0.1, 'square', 0.03, 0);
+        playTone(659.25, 0.1, 'square', 0.03, 0.1);
+        playTone(783.99, 0.1, 'square', 0.03, 0.2);
+        playTone(1046.5, 0.35, 'square', 0.035, 0.3);
+      } else if (t === 'matcha') {
+        playTone(440, 0.8, 'sine', 0.06, 0);
+        playTone(659.25, 0.9, 'sine', 0.03, 0.05);
+      } else {
+        playTone(587.33, 0.16, 'sine', 0.05, 0);
+        playTone(880, 0.32, 'sine', 0.05, 0.15);
+      }
+    }
+
+    // =========================================================================
+    // 4. 状態管理 & localStorage（完全に空の初期状態）
+    // =========================================================================
+    function createEmptyState() {
+      const examId = uid('exam');
+      return {
+        theme: 'muji',
+        soundEnabled: false,
+        totalExp: 0,
+        pomodoroCount: 0,
+        currentExamId: examId,
+        exams: [{ id: examId, name: 'マイテスト', startDate: '', subjects: [], submissions: [] }],
+        quizSets: []
+      };
+    }
+
+    let appData = loadState();
+
+    const ui = {
+      view: 'home', // 'home' | 'manage' | 'quiz' | 'pomo' | 'theme' | 'data'
+      drawerOpen: false,
+      manageDayFilter: 'all',
+      openSubjectId: null,
+      quizSubjectFilter: 'all',
+      quizView: 'list', // 'list' | 'study'
+      session: {
+        mode: 'set', targetId: null, title: '', subject: '',
+        format: 'card', direction: 'normal', filter: 'all', shuffle: false,
+        queue: [], currentIndex: 0, flipped: false,
+        choices: [], selectedChoice: null, answeredCorrectly: null,
+        finished: false, awardedInSession: new Set(),
+        stats: { mastered: 0, review: 0, earnedExp: 0 }
+      },
+      pomo: {
+        mode: 'focus', // 'focus' | 'break'
+        focusMins: 25,
+        breakMins: 5,
+        progress: 0,
+        running: false,
+        demoMode: false,
+        focusOpen: false,
+        linkedTask: '',
+        msgIndex: 0,
+        animTime: 0,
+        lastLockBeep: 0,
+        fox2Active: false, fox2Timer: 0, fox2Hit: false, explosions: [],
+        airspeed: 380, altitude: 12000, heading: 270, pitch: 0, roll: 0,
+        enemyX: 0, enemyY: 0, enemyRoll: 0,
+        droplets: [], ripples: [],
+        slashTimer: 0, lastSlashPct: 0
+      }
+    };
+
+    const fighterStars = Array.from({ length: 55 }, () => ({
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z: Math.random() + 0.1,
+      s: Math.random() * 1.4 + 0.5
+    }));
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.exams) && parsed.exams.length > 0 && Array.isArray(parsed.quizSets)) {
+            if (parsed.theme === 'craft') parsed.theme = 'muji';
+            if (!THEMES.some(t => t.id === parsed.theme)) parsed.theme = 'muji';
+            return parsed;
+          }
+        }
+      } catch (e) { console.error(e); }
+      return createEmptyState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+      catch (e) { showToast('保存に失敗しました', true); }
+    }
+
+    function getCurrentExam() {
+      return appData.exams.find(e => e.id === appData.currentExamId) || appData.exams[0];
+    }
+
+    function getKnownSubjects() {
+      const set = new Set();
+      getCurrentExam().subjects.forEach(s => { if (s.name) set.add(s.name); });
+      appData.quizSets.forEach(qs => { if (qs.subject) set.add(qs.subject); });
+      return Array.from(set);
+    }
+
+    function getActiveChecklistTasks() {
+      const list = [];
+      getCurrentExam().subjects.forEach(sub => {
+        sub.checklist.forEach(c => {
+          if (!c.done) list.push(`[${sub.name}] ${c.text}`);
+        });
+      });
+      return list;
+    }
+
+    function getTotalReviewCount() {
+      let c = 0;
+      appData.quizSets.forEach(s => s.questions.forEach(q => { if (q.status === 'review') c++; }));
+      return c;
+    }
+
+    function getTotalQuestionCount() {
+      return appData.quizSets.reduce((a, s) => a + s.questions.length, 0);
+    }
+
+    function getCompletedTaskCount() {
+      let done = 0, total = 0;
+      getCurrentExam().subjects.forEach(sub => {
+        sub.checklist.forEach(c => { total++; if (c.done) done++; });
+      });
+      return { done, total };
+    }
+
+    function awardExp(amount, reason = '') {
+      const before = calculateProgression(appData.totalExp);
+      appData.totalExp += amount;
+      const after = calculateProgression(appData.totalExp);
+      saveState();
+      if (after.completedUnits > before.completedUnits) {
+        const t = THEMES.find(x => x.id === appData.theme) || THEMES[0];
+        const msg = appData.theme === 'rpg'
+          ? `🎉 LEVEL UP! Lv.${after.level} 到達！`
+          : `🎉 +1 ${t.unit} 達成！（累計 ${after.completedUnits} ${t.unit}）`;
+        showToast(`${msg} (+${amount} EXP)`);
+      } else {
+        showToast(`${reason ? reason + ' ' : ''}+${amount} EXP`);
+      }
+    }
+
+    // =========================================================================
+    // 5. ナビゲーション & ハンバーガーメニュー制御
+    // =========================================================================
+    function toggleNavDrawer(open) {
+      ui.drawerOpen = open;
+      document.getElementById('nav-drawer').classList.toggle('open', open);
+      document.getElementById('nav-drawer-backdrop').classList.toggle('open', open);
+      if (open) renderNavDrawerList();
+    }
+
+    function navigateTo(viewId) {
+      ui.view = viewId;
+      if (viewId === 'quiz') ui.quizView = 'list';
+      toggleNavDrawer(false);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToSubjectQuiz(subjectName) {
+      closeModal();
+      ui.view = 'quiz';
+      ui.quizView = 'list';
+      ui.quizSubjectFilter = subjectName;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavDrawerList() {
+      const rev = getTotalReviewCount();
+      const curTheme = THEMES.find(t => t.id === appData.theme) || THEMES[0];
+      document.getElementById('nav-drawer-list').innerHTML = NAV_ITEMS.map(item => {
+        let rightBadge = '';
+        if (item.id === 'quiz' && rev > 0) rightBadge = `<span class="badge badge-danger">✕ ${rev}</span>`;
+        else if (item.id === 'theme') rightBadge = `<span style="font-size:11px; opacity:0.8;">${esc(curTheme.name)}</span>`;
+        else if (item.id === 'pomo' && ui.pomo.running) rightBadge = `<span class="badge">稼働中</span>`;
+        return `
+          <button class="nav-drawer-item ${ui.view === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')">
+            <span>${item.icon} ${item.label}</span>
+            ${rightBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. トースト & カスタム確認モーダル
+    // =========================================================================
+    function showToast(msg, isError = false) {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = `toast ${isError ? 'error' : ''}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+      ui.openSubjectId = null;
+    }
+
+    function showConfirmModal({ title, message, confirmLabel = '実行する', danger = false, onConfirm }) {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="tm-card modal-panel" style="max-width: 400px;" onclick="event.stopPropagation()">
+            <h3 class="heading-font" style="font-size: 16px; font-weight: 800; margin-bottom: 8px;">${esc(title)}</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 20px; white-space: pre-line;">${esc(message)}</p>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button class="btn" onclick="closeModal()">キャンセル</button>
+              <button id="confirm-ok-btn" class="btn ${danger ? 'btn-danger' : 'btn-primary'}">${esc(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('confirm-ok-btn').onclick = () => { closeModal(); onConfirm(); };
+    }
+
+    function applyTheme(themeId, silent = false) {
+      appData.theme = themeId;
+      document.documentElement.setAttribute('data-theme', themeId);
+      const t = THEMES.find(x => x.id === themeId) || THEMES[0];
+      saveState();
+      if (!silent) showToast(`テーマを「${t.name}」に変更しました`);
+      render();
+    }
+
+    // =========================================================================
+    // 7. 6テーマ専用・積み上げウィジェット（ホームのヒーローカード）
+    // =========================================================================
+    function renderProgressWidget() {
+      const p = calculateProgression(appData.totalExp);
+      const t = appData.theme;
+
+      if (t === 'muji') {
+        const linesPerPage = Math.ceil(p.requiredExpForUnit / 40);
+        const currentLines = Math.floor(p.currentExpInUnit / 40);
+        const visualSlots = 11;
+        const filledSlots = Math.round((currentLines / linesPerPage) * visualSlots);
+        return `
+          <section class="tm-card progress-widget">
+            <div class="pw-info">
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">無印クラフト // 学習の記録</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+                <span class="heading-font" style="font-size: 26px; font-weight: 800;">${p.completedUnits} ページ</span>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;">現在 ${currentLines} / ${linesPerPage} 行 (${p.percentText}%)</span>
+              </div>
+              <div class="bar-track" style="margin: 10px 0 6px;"><div class="bar-fill" style="width: ${p.percent}%;"></div></div>
+              <div style="font-size: 11px; color: var(--text-muted);">1行 = 40 EXP ／ 累計 ${p.totalExp.toLocaleString()} EXP</div>
+            </div>
+            <div class="pw-visual">
+              <div class="craft-notebook">
+                ${Array.from({ length: visualSlots }, (_, i) => `<div class="craft-line ${i < filledSlots ? 'filled' : ''}"></div>`).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (t === 'matcha') {
+        const fillH = Math.round((p.percent / 100) * 42);
+        const fillY = 64 - fillH;
+        return `
+          <section class="tm-card progress-widget">
+            <div class="pw-info">
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">抹茶・和モダン // 点前の記録</div>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span class="heading-font" style="font-size: 26px; font-weight: 800;">${p.completedUnits} 杯</span>
+                <span style="border: 2px solid var(--accent-2); color: var(--accent-2); padding: 1px 6px; font-size: 11px; font-weight: 800; border-radius: 3px;">精進</span>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;">点前 ${p.percentText}%</span>
+              </div>
+              <div class="bar-track" style="margin: 10px 0 6px;"><div class="bar-fill" style="width: ${p.percent}%;"></div></div>
+              <div style="font-size: 11px; color: var(--text-muted);">次の一服まで あと ${(p.requiredExpForUnit - p.currentExpInUnit).toLocaleString()} EXP</div>
+            </div>
+            <div class="pw-visual">
+              <svg width="104" height="82" viewBox="0 0 110 86">
+                <path class="steam-path" d="M40 18 Q36 10 42 4" stroke="#8aa38c" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path class="steam-path" d="M56 16 Q52 8 58 2" stroke="#8aa38c" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <defs><clipPath id="pw-bowl"><path d="M18 22 L92 22 C92 56 76 68 55 68 C34 68 18 56 18 22 Z"/></clipPath></defs>
+                <path d="M18 22 L92 22 C92 56 76 68 55 68 C34 68 18 56 18 22 Z" fill="#e6ebe2" stroke="#3d6347" stroke-width="2.5"/>
+                <rect x="16" y="${fillY}" width="78" height="${fillH + 8}" fill="#4d7c58" clip-path="url(#pw-bowl)"/>
+                <ellipse cx="55" cy="${fillY}" rx="34" ry="3.5" fill="#7aa674" clip-path="url(#pw-bowl)"/>
+                <rect x="38" y="68" width="34" height="7" rx="2" fill="#3d6347"/>
+              </svg>
+            </div>
+          </section>
+        `;
+      }
+
+      if (t === 'fighter') {
+        const marks = Math.min(p.completedUnits, 10);
+        return `
+          <section class="tm-card progress-widget">
+            <div class="pw-info">
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">COMBAT HUD // SORTIE RECORD</div>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span style="font-size: 26px; font-weight: 800; color: var(--accent); text-shadow: var(--glow);">${p.completedUnits} KILL</span>
+                <span style="font-size: 11.5px; font-weight: 800; color: var(--accent-2); border: 1px solid var(--accent-2); padding: 1px 7px;">DMG ${p.percentText}%</span>
+              </div>
+              <div class="bar-track" style="margin: 10px 0 6px;">
+                <div class="bar-fill" style="width: ${p.percent}%; background: ${p.percent >= 80 ? 'var(--accent-2)' : 'var(--accent)'};"></div>
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted);">
+                KILL MARKS: ${marks === 0 ? 'NONE' : Array.from({ length: marks }, () => '<span style="color:var(--accent);">✈</span>').join(' ')}${p.completedUnits > 10 ? ` +${p.completedUnits - 10}` : ''}
+              </div>
+            </div>
+            <div class="pw-visual">
+              <svg width="84" height="84" viewBox="0 0 96 96">
+                <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(57,255,20,0.3)" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <circle cx="48" cy="48" r="22" fill="none" stroke="rgba(57,255,20,0.55)" stroke-width="1"/>
+                <line x1="48" y1="6" x2="48" y2="20" stroke="#39ff14" stroke-width="1.5"/>
+                <line x1="48" y1="76" x2="48" y2="90" stroke="#39ff14" stroke-width="1.5"/>
+                <line x1="6" y1="48" x2="20" y2="48" stroke="#39ff14" stroke-width="1.5"/>
+                <line x1="76" y1="48" x2="90" y2="48" stroke="#39ff14" stroke-width="1.5"/>
+                <text x="48" y="52" text-anchor="middle" fill="#39ff14" font-size="13" font-weight="800">${Math.floor(p.percent)}%</text>
+              </svg>
+            </div>
+          </section>
+        `;
+      }
+
+      if (t === 'glass') {
+        const liqH = Math.round((p.percent / 100) * 62);
+        const liqY = 76 - liqH;
+        return `
+          <section class="tm-card progress-widget">
+            <div class="pw-info">
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">AURORA GLASS // LUMINOUS DROPS</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+                <span class="heading-font" style="font-size: 26px; font-weight: 800;">${p.completedUnits} グラス</span>
+                <span style="font-size: 13px; color: var(--accent); font-weight: 700;">充填率 ${p.percentText}%</span>
+              </div>
+              <div class="bar-track" style="margin: 10px 0 6px;">
+                <div class="bar-fill" style="width: ${p.percent}%; background: linear-gradient(90deg, #818cf8, #38bdf8, #2dd4bf);"></div>
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted);">満杯まで あと ${(p.requiredExpForUnit - p.currentExpInUnit).toLocaleString()} EXP</div>
+            </div>
+            <div class="pw-visual">
+              <svg width="74" height="84" viewBox="0 0 82 90">
+                <defs>
+                  <linearGradient id="pw-aurora" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#818cf8"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2dd4bf"/>
+                  </linearGradient>
+                  <clipPath id="pw-glass"><polygon points="16,10 66,10 58,78 24,78"/></clipPath>
+                </defs>
+                <polygon points="16,10 66,10 58,78 24,78" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+                <rect x="14" y="${liqY}" width="54" height="${liqH + 6}" fill="url(#pw-aurora)" opacity="0.88" clip-path="url(#pw-glass)"/>
+              </svg>
+            </div>
+          </section>
+        `;
+      }
+
+      if (t === 'blueprint') {
+        const showFloors = Math.min(p.completedUnits, 12);
+        const startFloor = Math.max(1, p.completedUnits - showFloors + 1);
+        return `
+          <section class="tm-card progress-widget">
+            <div class="pw-info">
+              <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">BLUEPRINT // SKYSCRAPER PROJECT</div>
+              <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+                <span style="font-size: 26px; font-weight: 800; color: var(--accent);">${p.completedUnits} FL</span>
+                <span style="font-size: 13px; color: var(--accent-2); font-weight: 700;">${p.completedUnits + 1}F 施工率 ${p.percentText}%</span>
+              </div>
+              <div class="bar-track" style="margin: 10px 0 6px;"><div class="bar-fill" style="width: ${p.percent}%;"></div></div>
+              <div style="font-size: 11px; color: var(--text-muted);">H = ${(p.completedUnits * 3.5).toFixed(1)}m ／ 次階層まで ${(p.requiredExpForUnit - p.currentExpInUnit).toLocaleString()} EXP</div>
+            </div>
+            <div class="pw-visual">
+              <div class="bp-tower-box">
+                ${Array.from({ length: showFloors }, (_, i) => `<div class="bp-floor"><span>${startFloor + i}F</span><span>BUILT</span></div>`).join('')}
+                <div class="bp-floor active"><span>${p.completedUnits + 1}F</span><span>${Math.floor(p.percent)}%</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // RPG
+      return `
+        <section class="tm-card progress-widget">
+          <div class="pw-info">
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">STATUS WINDOW</div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span style="font-size: 26px; font-weight: 800; color: var(--accent);">▶ Lv.${p.level}</span>
+                <span style="font-size: 12px; color: var(--accent-2); margin-left: 8px;">NEXT ${(p.requiredExpForUnit - p.currentExpInUnit).toLocaleString()}</span>
+              </div>
+              <span style="font-size: 12px; color: var(--text-muted);">EXP ${p.currentExpInUnit.toLocaleString()} / ${p.requiredExpForUnit.toLocaleString()}</span>
+            </div>
+            <div class="bar-track" style="margin: 10px 0 6px; height: 13px;"><div class="bar-fill" style="width: ${p.percent}%;"></div></div>
+            <div style="font-size: 11px; color: var(--text-muted);">TOTAL EXP: ${p.totalExp.toLocaleString()} ／ POMODORO: ${appData.pomodoroCount}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 【テスト管理】操作ロジック
+    // =========================================================================
+    function changeExam(id) { appData.currentExamId = id; ui.manageDayFilter = 'all'; saveState(); render(); }
+    function updateExamStartDate(val) { getCurrentExam().startDate = val; saveState(); render(); }
+
+    function openNewExamModal() {
+      const cur = getCurrentExam();
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="tm-card modal-panel" style="max-width: 440px;" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <h3 class="heading-font" style="font-size: 16px; font-weight: 800;">新しいテストを作成</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <form onsubmit="handleCreateExam(event)" style="display: flex; flex-direction: column; gap: 12px;">
+              <div><label class="label">テスト名</label><input id="ne-name" class="input" required placeholder="例：学年末テスト" /></div>
+              <div><label class="label">開始日（任意）</label><input id="ne-date" type="date" class="input" /></div>
+              ${cur.subjects.length > 0 ? `
+                <label style="display: flex; align-items: flex-start; gap: 8px; padding: 10px; border-radius: var(--radius-sm); background: var(--accent-soft); cursor: pointer; font-size: 12px;">
+                  <input id="ne-inherit" type="checkbox" checked style="margin-top: 2px;" />
+                  <span>「${esc(cur.name)}」の科目名と日程枠を引き継ぐ（範囲・タスクはリセット）</span>
+                </label>
+              ` : ''}
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" class="btn" onclick="closeModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">作成</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCreateExam(e) {
+      e.preventDefault();
+      const name = document.getElementById('ne-name').value.trim();
+      const startDate = document.getElementById('ne-date').value;
+      const inheritEl = document.getElementById('ne-inherit');
+      if (!name) return;
+      const cur = getCurrentExam();
+      const subjects = (inheritEl && inheritEl.checked)
+        ? cur.subjects.map(s => ({ id: uid('sub'), day: s.day, name: s.name, scope: '', checklist: [] }))
+        : [];
+      const id = uid('exam');
+      appData.exams.push({ id, name, startDate, subjects, submissions: [] });
+      appData.currentExamId = id;
+      ui.manageDayFilter = 'all';
+      saveState();
+      closeModal();
+      render();
+      showToast(`「${name}」を作成しました`);
+    }
+
+    function parseScheduleBulk(raw) {
+      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const p = line.split(/[|｜\t]/).map(x => x.trim());
+        if (p.length >= 2 && p[0] && p[1]) {
+          const tasks = p[3] ? p[3].split(/[;；,、]/).map(t => t.trim()).filter(Boolean) : [];
+          const subm = p[4] ? p[4].trim() : '';
+          return { day: p[0], name: p[1], scope: p[2] || '', tasks, subm };
+        }
+        return null;
+      }).filter(Boolean);
+    }
+
+    function openBulkSubjectModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="tm-card modal-panel" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h3 class="heading-font" style="font-size: 16px; font-weight: 800;">科目・日程をコピペ一括追加</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <div style="padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <span style="font-size: 12px;">Geminiに日程リストを作らせる場合はこちら</span>
+              <button type="button" class="btn btn-sm btn-primary" onclick="if(copyText(PROMPT_SCHEDULE)) showToast('Gemini用プロンプトをコピーしました');">📋 Gemini用プロンプトをコピー</button>
+            </div>
+            <form onsubmit="handleBulkSubjects(event)" style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <label class="label" style="margin: 0;"><code>日程 | 科目名 | 範囲 | チェック項目1;チェック項目2</code></label>
+                <span id="bs-cnt" class="badge badge-muted">0科目</span>
+              </div>
+              <textarea id="bs-text" class="textarea" rows="7" required oninput="document.getElementById('bs-cnt').textContent=parseScheduleBulk(this.value).length+'科目';" placeholder="1日目 | 英語 | Lesson 5〜6 | 単語暗記;ワーク2周&#10;1日目 | 化学 | 有機化学 | 異性体まとめ"></textarea>
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" class="btn" onclick="closeModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">一括追加</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleBulkSubjects(e) {
+      e.preventDefault();
+      const items = parseScheduleBulk(document.getElementById('bs-text').value);
+      if (items.length === 0) { showToast('形式を確認してください', true); return; }
+      const exam = getCurrentExam();
+      items.forEach(it => {
+        exam.subjects.push({
+          id: uid('sub'), day: it.day, name: it.name, scope: it.scope,
+          checklist: it.tasks.map(t => ({ id: uid('chk'), text: t, priority: '中', done: false, expAwarded: false }))
+        });
+        if (it.subm) {
+          const m = it.subm.match(/^(.+?)[(（](.+?)[)）]$/);
+          exam.submissions.push({
+            id: uid('sm'), subject: it.name,
+            title: m ? m[1].trim() : it.subm,
+            dueDate: m ? m[2].trim() : '',
+            done: false, expAwarded: false
+          });
+        }
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast(`${items.length}科目を追加しました`);
+    }
+
+    function openManualSubjectModal(editId = null) {
+      const exam = getCurrentExam();
+      const editing = editId ? exam.subjects.find(s => s.id === editId) : null;
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="tm-card modal-panel" style="max-width: 440px;" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <h3 class="heading-font" style="font-size: 16px; font-weight: 800;">${editing ? '科目を編集' : '科目を追加'}</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <form onsubmit="handleSaveSubject(event, '${editId || ''}')" style="display: flex; flex-direction: column; gap: 12px;">
+              <div><label class="label">日程</label><input id="ms-day" class="input" required value="${editing ? esc(editing.day) : '1日目'}" /></div>
+              <div><label class="label">科目名</label><input id="ms-name" class="input" required value="${editing ? esc(editing.name) : ''}" placeholder="例：数学Ⅲ" /></div>
+              <div><label class="label">テスト範囲</label><textarea id="ms-scope" class="textarea" rows="3">${editing ? esc(editing.scope) : ''}</textarea></div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                ${editing ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteSubject('${editing.id}')">削除</button>` : '<div></div>'}
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="btn" onclick="closeModal()">キャンセル</button>
+                  <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSaveSubject(e, editId) {
+      e.preventDefault();
+      const day = document.getElementById('ms-day').value.trim();
+      const name = document.getElementById('ms-name').value.trim();
+      const scope = document.getElementById('ms-scope').value.trim();
+      if (!day || !name) return;
+      const exam = getCurrentExam();
+      if (editId) {
+        const s = exam.subjects.find(x => x.id === editId);
+        if (s) Object.assign(s, { day, name, scope });
+      } else {
+        exam.subjects.push({ id: uid('sub'), day, name, scope, checklist: [] });
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast(editId ? '更新しました' : `「${name}」を追加しました`);
+    }
+
+    function deleteSubject(id) {
+      showConfirmModal({
+        title: '科目を削除しますか？',
+        message: 'この科目とチェックリストが削除されます。',
+        confirmLabel: '削除',
+        danger: true,
+        onConfirm: () => {
+          const exam = getCurrentExam();
+          exam.subjects = exam.subjects.filter(s => s.id !== id);
+          saveState();
+          render();
+        }
+      });
+    }
+
+    function openSubjectDrawer(subId) {
+      const sub = getCurrentExam().subjects.find(s => s.id === subId);
+      if (!sub) return;
+      ui.openSubjectId = subId;
+      const qCount = appData.quizSets.filter(qs => qs.subject === sub.name).reduce((a, b) => a + b.questions.length, 0);
+      document.getElementById('modal-root').innerHTML = `
+        <div class="drawer-backdrop" onclick="closeModal()">
+          <div class="tm-card drawer-panel" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 14px;">
+              <div>
+                <span class="badge badge-muted">${esc(sub.day)}</span>
+                <h2 class="heading-font" style="font-size: 18px; font-weight: 800; margin-top: 4px;">${esc(sub.name)}</h2>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-sm" onclick="openManualSubjectModal('${sub.id}')">編集</button>
+                <button class="btn btn-sm" onclick="closeModal()">✕</button>
+              </div>
+            </div>
+            <div style="margin-bottom: 14px;">
+              <button class="btn btn-sm btn-primary" onclick="jumpToSubjectQuiz('${esc(sub.name)}')">⚡ この科目の暗記へ (${qCount}問)</button>
+            </div>
+            <div style="margin-bottom: 16px;">
+              <label class="label">テスト範囲（自動保存）</label>
+              <textarea class="textarea" rows="3" onchange="updateSubScope('${sub.id}', this.value)">${esc(sub.scope)}</textarea>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 class="heading-font" style="font-size: 14px; font-weight: 800;">チェックリスト (+200 EXP)</h3>
+                <span style="font-size: 11.5px; color: var(--text-muted);">${sub.checklist.filter(c => c.done).length}/${sub.checklist.length}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px;">
+                ${sub.checklist.length === 0 ? '<div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 14px; background: var(--bg-surface); border-radius: var(--radius-sm);">タスクがありません</div>' : sub.checklist.map(c => `
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleSubTask('${sub.id}', '${c.id}')" style="width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer;" />
+                    <span style="flex: 1; font-size: 13px; ${c.done ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${esc(c.text)}</span>
+                    <button class="badge ${c.priority === '高' ? 'badge-danger' : 'badge-muted'}" style="cursor: pointer;" onclick="cycleTaskPriority('${sub.id}', '${c.id}')">${esc(c.priority || '中')}</button>
+                    <button class="btn btn-sm" style="padding: 2px 6px;" onclick="deleteSubTask('${sub.id}', '${c.id}')">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <form onsubmit="addSubTask(event, '${sub.id}')" style="display: flex; gap: 6px;">
+                <input id="new-task-input" class="input" required placeholder="新しいタスクを追加..." />
+                <select id="new-task-prio" class="select" style="width: 72px;">
+                  <option value="高">高</option><option value="中" selected>中</option><option value="低">低</option>
+                </select>
+                <button type="submit" class="btn btn-primary">追加</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateSubScope(subId, val) { const s = getCurrentExam().subjects.find(x => x.id === subId); if (s) { s.scope = val; saveState(); render(); } }
+    function addSubTask(e, subId) {
+      e.preventDefault();
+      const text = document.getElementById('new-task-input').value.trim();
+      const priority = document.getElementById('new-task-prio').value;
+      if (!text) return;
+      const s = getCurrentExam().subjects.find(x => x.id === subId);
+      if (s) { s.checklist.push({ id: uid('chk'), text, priority, done: false, expAwarded: false }); saveState(); render(); openSubjectDrawer(subId); }
+    }
+    function toggleSubTask(subId, chkId) {
+      const s = getCurrentExam().subjects.find(x => x.id === subId);
+      const item = s ? s.checklist.find(c => c.id === chkId) : null;
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done && !item.expAwarded) { item.expAwarded = true; awardExp(200, '✓ タスク完了'); }
+      else saveState();
+      render();
+      openSubjectDrawer(subId);
+    }
+    function cycleTaskPriority(subId, chkId) {
+      const s = getCurrentExam().subjects.find(x => x.id === subId);
+      const item = s ? s.checklist.find(c => c.id === chkId) : null;
+      if (!item) return;
+      const idx = PRIORITIES.indexOf(item.priority || '中');
+      item.priority = PRIORITIES[(idx + 1) % PRIORITIES.length];
+      saveState();
+      openSubjectDrawer(subId);
+    }
+    function deleteSubTask(subId, chkId) {
+      const s = getCurrentExam().subjects.find(x => x.id === subId);
+      if (s) { s.checklist = s.checklist.filter(c => c.id !== chkId); saveState(); render(); openSubjectDrawer(subId); }
+    }
+
+    function openSubmissionModal() {
+      const subjects = getKnownSubjects();
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="tm-card modal-panel" style="max-width: 420px;" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+              <h3 class="heading-font" style="font-size: 16px; font-weight: 800;">提出物を追加</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <form onsubmit="handleAddSubmission(event)" style="display: flex; flex-direction: column; gap: 12px;">
+              <div><label class="label">科目</label><input id="sm-sub" list="sm-sub-list" class="input" required placeholder="例：数学Ⅲ" /><datalist id="sm-sub-list">${subjects.map(s => `<option value="${esc(s)}">`).join('')}</datalist></div>
+              <div><label class="label">提出物名</label><input id="sm-title" class="input" required placeholder="例：ワーク p.10〜30" /></div>
+              <div><label class="label">締切（任意）</label><input id="sm-due" class="input" placeholder="例：12/15" /></div>
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button type="button" class="btn" onclick="closeModal()">キャンセル</button>
+                <button type="submit" class="btn btn-primary">追加</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+    function handleAddSubmission(e) {
+      e.preventDefault();
+      const subject = document.getElementById('sm-sub').value.trim();
+      const title = document.getElementById('sm-title').value.trim();
+      const dueDate = document.getElementById('sm-due').value.trim();
+      if (!subject || !title) return;
+      getCurrentExam().submissions.push({ id: uid('sm'), subject, title, dueDate, done: false, expAwarded: false });
+      saveState(); closeModal(); render(); showToast('提出物を追加しました');
+    }
+    function toggleSubmission(id) {
+      const item = getCurrentExam().submissions.find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done && !item.expAwarded) { item.expAwarded = true; awardExp(200, '📄 提出完了'); }
+      else saveState();
+      render();
+    }
+    function deleteSubmission(id) {
+      const exam = getCurrentExam();
+      exam.submissions = exam.submissions.filter(x => x.id !== id);
+      saveState(); render();
+    }
+
+    // =========================================================================
+    // 9. 【暗記・小テスト】ロジック
+    // =========================================================================
+    function parseQuizBulk(rawText, defaultSub, defaultTitle) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const groups = [];
+      let cur = null;
+      lines.forEach(line => {
+        if (line.startsWith('#')) {
+          const header = line.replace(/^#+\s*/, '').trim();
+          const parts = header.split(/[\/／]/).map(s => s.trim()).filter(Boolean);
+          const sub = parts.length >= 2 ? parts[0] : (defaultSub || '未分類');
+          const title = parts.length >= 2 ? parts.slice(1).join(' / ') : (header || defaultTitle || '無題セット');
+          cur = { subject: sub, title, questions: [] };
+          groups.push(cur);
+          return;
+        }
+        let status = 'unseen';
+        let content = line;
+        if (/^\[(✕|×|x|X)\]\s*/.test(content)) {
+          status = 'review';
+          content = content.replace(/^\[(✕|×|x|X)\]\s*/, '').trim();
+        }
+        const parts = content.split(/[|｜\t]/).map(p => p.trim());
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          if (!cur) {
+            cur = { subject: defaultSub || '未分類', title: defaultTitle || '無題セット', questions: [] };
+            groups.push(cur);
+          }
+          cur.questions.push({ id: uid('q'), question: parts[0], answer: parts[1], note: parts.slice(2).join(' | ').trim(), status });
+        }
+      });
+      return groups.filter(g => g.questions.length > 0);
+    }
+
+    function openQuizSetModal(editId = null) {
+      const editing = editId ? appData.quizSets.find(s => s.id === editId) : null;
+      const subjects = getKnownSubjects();
+      const defSub = editing ? editing.subject : (ui.quizSubjectFilter !== 'all' ? ui.quizSubjectFilter : (subjects[0] || ''));
+      const initText = editing ? editing.questions.map(q => `${q.status === 'review' ? '[✕] ' : ''}${q.question} | ${q.answer}${q.note ? ' | ' + q.note : ''}`).join('\n') : '';
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="closeModal()">
+          <div class="tm-card modal-panel" onclick="event.stopPropagation()">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h3 class="heading-font" style="font-size: 16px; font-weight: 800;">${editing ? '問題セットを編集' : '問題セットをコピペ追加'}</h3>
+              <button class="btn btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <div style="padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <span style="font-size: 12px;">プリント写真からGeminiに問題を作らせる場合はこちら</span>
+              <button type="button" class="btn btn-sm btn-primary" onclick="if(copyText(PROMPT_QUIZ)) showToast('Gemini用プロンプトをコピーしました');">📋 Gemini用プロンプトをコピー</button>
+            </div>
+            <form onsubmit="handleSaveQuizSets(event, '${editId || ''}')" style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="grid-2">
+                <div>
+                  <label class="label">科目名 ${editing ? '' : '（#見出しがあれば省略可）'}</label>
+                  <input id="qs-sub" list="qs-sub-list" class="input" ${editing ? 'required' : ''} value="${esc(defSub)}" placeholder="例：政治経済" />
+                  <datalist id="qs-sub-list">${subjects.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+                </div>
+                <div>
+                  <label class="label">セット名 ${editing ? '' : '（#見出しがあれば省略可）'}</label>
+                  <input id="qs-title" class="input" ${editing ? 'required' : ''} value="${editing ? esc(editing.title) : ''}" placeholder="例：小試験01" />
+                </div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <label class="label" style="margin: 0;">1行1問：<code>問題文 | 解答 | 補足(任意)</code></label>
+                  <span id="qs-cnt" class="badge badge-muted">0問</span>
+                </div>
+                <textarea id="qs-bulk" class="textarea" rows="8" required oninput="updateQuizPreviewCount()" placeholder="# 科目名 / セット名&#10;問題文 | 解答 | 補足&#10;[✕] 要復習の問題 | 解答 | 行頭に[✕]で初期要復習">${esc(initText)}</textarea>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                ${editing ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteQuizSet('${editing.id}')">削除</button>` : '<div></div>'}
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="btn" onclick="closeModal()">キャンセル</button>
+                  <button type="submit" class="btn btn-primary">${editing ? '保存' : '登録'}</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      updateQuizPreviewCount();
+    }
+
+    function updateQuizPreviewCount() {
+      const ta = document.getElementById('qs-bulk');
+      const badge = document.getElementById('qs-cnt');
+      if (!ta || !badge) return;
+      const g = parseQuizBulk(ta.value, document.getElementById('qs-sub').value.trim(), document.getElementById('qs-title').value.trim());
+      const tot = g.reduce((a, x) => a + x.questions.length, 0);
+      badge.textContent = g.length > 1 ? `${g.length}セット・計${tot}問` : `${tot}問`;
+    }
+
+    function handleSaveQuizSets(e, editId) {
+      e.preventDefault();
+      const sub = document.getElementById('qs-sub').value.trim();
+      const title = document.getElementById('qs-title').value.trim();
+      const groups = parseQuizBulk(document.getElementById('qs-bulk').value, sub, title);
+      if (groups.length === 0) { showToast('「問題文 | 解答」の形式で入力してください', true); return; }
+      if (editId) {
+        const target = appData.quizSets.find(s => s.id === editId);
+        if (target) {
+          const oldMap = new Map();
+          target.questions.forEach(q => oldMap.set(`${q.question}|||${q.answer}`, q.status));
+          target.subject = sub || target.subject;
+          target.title = title || target.title;
+          target.questions = groups.flatMap(g => g.questions).map(q => ({
+            ...q, status: q.status === 'review' ? 'review' : (oldMap.get(`${q.question}|||${q.answer}`) || 'unseen')
+          }));
+        }
+        showToast('更新しました');
+      } else {
+        groups.forEach(g => appData.quizSets.push({ id: uid('set'), subject: g.subject, title: g.title, questions: g.questions }));
+        showToast(`${groups.length}セットを登録しました`);
+      }
+      saveState(); closeModal(); render();
+    }
+
+    function deleteQuizSet(setId) {
+      showConfirmModal({
+        title: '問題セットを削除しますか？', message: 'このセットと学習記録が削除されます。', confirmLabel: '削除', danger: true,
+        onConfirm: () => { appData.quizSets = appData.quizSets.filter(s => s.id !== setId); saveState(); render(); }
+      });
+    }
+
+    function findQuestion(setId, qId) {
+      const s = appData.quizSets.find(x => x.id === setId);
+      return s ? (s.questions.find(q => q.id === qId) || null) : null;
+    }
+
+    function startQuizSession({ mode, targetId = null, filter = 'all', shuffle = false, format = 'card' }) {
+      let title = '', subject = '';
+      if (mode === 'set') {
+        const s = appData.quizSets.find(x => x.id === targetId);
+        if (!s) return;
+        title = s.title; subject = s.subject;
+      } else if (mode === 'subject') {
+        title = `${targetId} 全範囲`; subject = targetId;
+      } else {
+        title = '全科目 要復習(✕) 一気潰し'; subject = '全科目'; filter = 'review'; shuffle = true;
+      }
+      ui.session = {
+        mode, targetId, title, subject, format, direction: 'normal', filter, shuffle,
+        queue: [], currentIndex: 0, flipped: false, choices: [], selectedChoice: null,
+        answeredCorrectly: null, finished: false, awardedInSession: new Set(),
+        stats: { mastered: 0, review: 0, earnedExp: 0 }
+      };
+      buildSessionQueue();
+      ui.view = 'quiz';
+      ui.quizView = 'study';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildSessionQueue() {
+      const s = ui.session;
+      const pool = [];
+      appData.quizSets.forEach(set => {
+        const ok = (s.mode === 'set' && set.id === s.targetId) || (s.mode === 'subject' && set.subject === s.targetId) || (s.mode === 'all_review');
+        if (!ok) return;
+        set.questions.forEach(item => {
+          if (s.filter === 'review' && item.status !== 'review') return;
+          pool.push({ setId: set.id, qId: item.id, subject: set.subject, setTitle: set.title });
+        });
+      });
+      if (s.shuffle) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+      s.queue = pool; s.currentIndex = 0; s.flipped = false; s.selectedChoice = null;
+      s.answeredCorrectly = null; s.finished = false; s.awardedInSession = new Set();
+      s.stats = { mastered: 0, review: 0, earnedExp: 0 };
+      if (s.format === 'quiz' && s.queue.length > 0) prepareQuizChoices();
+    }
+
+    function updateSessionOpt(key, val) {
+      ui.session[key] = val;
+      if (key === 'filter' || key === 'shuffle') buildSessionQueue();
+      else {
+        ui.session.flipped = false; ui.session.selectedChoice = null; ui.session.answeredCorrectly = null;
+        if (ui.session.format === 'quiz' && ui.session.queue.length > 0 && !ui.session.finished) prepareQuizChoices();
+      }
+      render();
+    }
+
+    function prepareQuizChoices() {
+      const s = ui.session;
+      const entry = s.queue[s.currentIndex];
+      if (!entry) return;
+      const curQ = findQuestion(entry.setId, entry.qId);
+      if (!curQ) return;
+      const correct = s.direction === 'normal' ? curQ.answer : curQ.question;
+      const dist = [];
+      const collect = (sets) => sets.forEach(set => set.questions.forEach(item => {
+        const txt = s.direction === 'normal' ? item.answer : item.question;
+        if (txt !== correct && !dist.includes(txt)) dist.push(txt);
+      }));
+      collect(appData.quizSets.filter(x => x.id === entry.setId));
+      if (dist.length < 3) collect(appData.quizSets.filter(x => x.id !== entry.setId));
+      for (let i = dist.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dist[i], dist[j]] = [dist[j], dist[i]]; }
+      const opts = [correct, ...dist.slice(0, 3)];
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+      s.choices = opts; s.selectedChoice = null; s.answeredCorrectly = null;
+    }
+
+    function markFlashcard(status) {
+      const s = ui.session;
+      const entry = s.queue[s.currentIndex];
+      const item = entry ? findQuestion(entry.setId, entry.qId) : null;
+      if (item) {
+        item.status = status;
+        if (status === 'mastered') {
+          s.stats.mastered++;
+          if (!s.awardedInSession.has(item.id)) { s.awardedInSession.add(item.id); s.stats.earnedExp += 50; awardExp(50, '〇 習得'); }
+          else saveState();
+        } else { s.stats.review++; saveState(); }
+      }
+      nextQuizQuestion();
+    }
+
+    function selectChoice(idx) {
+      const s = ui.session;
+      if (s.selectedChoice !== null) return;
+      const entry = s.queue[s.currentIndex];
+      const item = entry ? findQuestion(entry.setId, entry.qId) : null;
+      if (!item) return;
+      const correct = s.direction === 'normal' ? item.answer : item.question;
+      const isOk = s.choices[idx] === correct;
+      s.selectedChoice = idx; s.answeredCorrectly = isOk;
+      item.status = isOk ? 'mastered' : 'review';
+      if (isOk) {
+        s.stats.mastered++;
+        if (!s.awardedInSession.has(item.id)) { s.awardedInSession.add(item.id); s.stats.earnedExp += 50; awardExp(50, '🎉 正解'); }
+        else saveState();
+      } else { s.stats.review++; saveState(); }
+      render();
+    }
+
+    function overrideToReview() {
+      const s = ui.session;
+      const entry = s.queue[s.currentIndex];
+      const item = entry ? findQuestion(entry.setId, entry.qId) : null;
+      if (!item || item.status !== 'mastered') return;
+      item.status = 'review';
+      s.stats.mastered = Math.max(0, s.stats.mastered - 1);
+      s.stats.review++;
+      saveState(); showToast('「✕ 要復習」に変更しました'); render();
+    }
+
+    function nextQuizQuestion() {
+      const s = ui.session;
+      if (s.currentIndex + 1 < s.queue.length) {
+        s.currentIndex++; s.flipped = false; s.selectedChoice = null; s.answeredCorrectly = null;
+        if (s.format === 'quiz') prepareQuizChoices();
+      } else s.finished = true;
+      render();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (ui.view !== 'quiz' || ui.quizView !== 'study' || ui.session.finished) return;
+      if (document.getElementById('modal-root').innerHTML.trim() !== '') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (ui.session.format === 'card') {
+        if (e.code === 'Space') { e.preventDefault(); ui.session.flipped = !ui.session.flipped; render(); }
+        else if (e.code === 'ArrowRight') { e.preventDefault(); markFlashcard('mastered'); }
+        else if (e.code === 'ArrowLeft') { e.preventDefault(); markFlashcard('review'); }
+      } else if (ui.session.selectedChoice !== null && ['Space', 'Enter', 'ArrowRight'].includes(e.code)) {
+        e.preventDefault(); nextQuizQuestion();
+      }
+    });
+
+    // =========================================================================
+    // 10. 【ポモドーロ】制御 & 60fps Canvas描画エンジン
+    // =========================================================================
+    function getPomoDurationSec() {
+      if (ui.pomo.demoMode) return 15;
+      return (ui.pomo.mode === 'focus' ? ui.pomo.focusMins : ui.pomo.breakMins) * 60;
+    }
+
+    function resetPomoAnimFlags() {
+      ui.pomo.fox2Active = false; ui.pomo.fox2Timer = 0; ui.pomo.fox2Hit = false; ui.pomo.explosions = [];
+      ui.pomo.lastSlashPct = 0; ui.pomo.slashTimer = 0;
+    }
+
+    function setPomoPreset(focusM, breakM) {
+      ui.pomo.running = false; ui.pomo.demoMode = false;
+      ui.pomo.focusMins = focusM; ui.pomo.breakMins = breakM;
+      ui.pomo.mode = 'focus'; ui.pomo.progress = 0;
+      resetPomoAnimFlags();
+      render();
+    }
+
+    function applyCustomPomo() {
+      const f = parseInt(document.getElementById('pomo-custom-f').value, 10);
+      const b = parseInt(document.getElementById('pomo-custom-b').value, 10);
+      if (isNaN(f) || f < 1 || f > 180 || isNaN(b) || b < 1 || b > 60) {
+        showToast('集中1〜180分、休憩1〜60分で入力してください', true);
+        return;
+      }
+      setPomoPreset(f, b);
+      showToast(`カスタム設定（集中${f}分 / 休憩${b}分）を適用しました`);
+    }
+
+    function togglePomoRun() {
+      if (ui.pomo.progress >= 1) { ui.pomo.progress = 0; resetPomoAnimFlags(); }
+      ui.pomo.demoMode = false;
+      ui.pomo.running = !ui.pomo.running;
+      render();
+    }
+
+    function togglePomoDemo15() {
+      if (ui.pomo.demoMode && ui.pomo.running) {
+        ui.pomo.running = false; ui.pomo.demoMode = false;
+      } else {
+        ui.pomo.mode = 'focus'; ui.pomo.progress = 0;
+        ui.pomo.msgIndex = (ui.pomo.msgIndex + 1) % CRAFT_MESSAGES.length;
+        resetPomoAnimFlags();
+        ui.pomo.demoMode = true; ui.pomo.running = true;
+      }
+      render();
+    }
+
+    function resetPomo() {
+      ui.pomo.running = false; ui.pomo.demoMode = false; ui.pomo.progress = 0;
+      resetPomoAnimFlags();
+      render();
+    }
+
+    function switchPomoMode(mode) {
+      ui.pomo.running = false; ui.pomo.demoMode = false; ui.pomo.mode = mode; ui.pomo.progress = 0;
+      resetPomoAnimFlags();
+      render();
+    }
+
+    function toggleSound() {
+      appData.soundEnabled = !appData.soundEnabled;
+      saveState();
+      if (appData.soundEnabled) playTone(880, 0.08, 'sine', 0.04);
+      render();
+    }
+
+    function openFocusOverlay(open) {
+      ui.pomo.focusOpen = open;
+      renderFocusOverlay();
+    }
+
+    function onPomoComplete() {
+      ui.pomo.running = false;
+      const wasDemo = ui.pomo.demoMode;
+      ui.pomo.demoMode = false;
+      playThemeCompleteSound();
+
+      if (appData.theme === 'fighter' && ui.pomo.mode === 'focus') {
+        ui.pomo.fox2Active = true; ui.pomo.fox2Timer = 0; ui.pomo.fox2Hit = false;
+      }
+
+      if (ui.pomo.mode === 'focus') {
+        if (!wasDemo) {
+          const earned = ui.pomo.focusMins * 20;
+          appData.pomodoroCount++;
+          awardExp(earned, `🍅 ${ui.pomo.focusMins}分集中完了！`);
+        } else {
+          showToast('⚡ 15秒デモ完了！（本番タイマー完走でEXP獲得）');
+        }
+      } else {
+        showToast('☕ 休憩終了！次の集中に入りましょう');
+      }
+      render();
+    }
+
+    let lastRafTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastRafTime) / 1000);
+      lastRafTime = now;
+      const pm = ui.pomo;
+      pm.animTime += dt;
+
+      const pill = document.getElementById('header-pomo-pill');
+      const pillTime = document.getElementById('header-pomo-time');
+
+      if (pm.running) {
+        const dur = getPomoDurationSec();
+        pm.progress = Math.min(1, pm.progress + dt / dur);
+        if (pill && pillTime) {
+          pill.classList.add('visible');
+          const rem = (pm.mode === 'focus' ? pm.focusMins : pm.breakMins) * 60 * (1 - pm.progress);
+          pillTime.textContent = formatClock(rem);
+        }
+        if (pm.progress >= 1) onPomoComplete();
+      } else if (pill) {
+        pill.classList.remove('visible');
+      }
+
+      const activeCanvas = pm.focusOpen
+        ? document.getElementById('focusCanvas')
+        : (ui.view === 'pomo' ? document.getElementById('pomoCanvas') : null);
+
+      if (activeCanvas) {
+        updatePomoPhysics(dt);
+        drawPomoCanvas(activeCanvas);
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    function updatePomoPhysics(dt) {
+      const pm = ui.pomo;
+      const t = pm.animTime;
+      const p = pm.progress;
+      const theme = appData.theme;
+
+      if (theme === 'fighter') {
+        const lerp = (a, b, k) => a + (b - a) * k;
+        let tSpd = 420, tAlt = 20000, tPitch = 0, tRoll = 0, hRate = 0;
+        if (pm.mode === 'break') {
+          tSpd = 275; tAlt = 24000; tPitch = Math.sin(t * 0.6) * 0.8; tRoll = Math.sin(t * 0.4) * 0.03;
+        } else if (p < 0.25) {
+          tSpd = 340 + (p / 0.25) * 140; tAlt = 8000 + (p / 0.25) * 14000; tPitch = 12; tRoll = Math.sin(t * 0.7) * 0.12; hRate = tRoll * 12;
+        } else if (p < 0.60) {
+          tSpd = 480 + ((p - 0.25) / 0.35) * 90; tAlt = 22000; tPitch = 2; tRoll = Math.sin(t * 0.9) * 0.22; hRate = tRoll * 16;
+        } else if (p < 0.90) {
+          tSpd = 540 + Math.sin(t * 1.4) * 30; tAlt = 21500 + Math.sin(t) * 900; tPitch = Math.sin(t * 1.3) * 8; tRoll = Math.sin(t * 1.1) * 0.45; hRate = tRoll * 24;
+        } else {
+          tSpd = 565; tAlt = 21000; tPitch = Math.sin(t * 1.5) * 3; tRoll = Math.sin(t * 1.3) * 0.18; hRate = tRoll * 12;
+          if (pm.running && appData.soundEnabled && t - pm.lastLockBeep > 0.45 && p < 1) {
+            pm.lastLockBeep = t;
+            playTone(1320, 0.05, 'square', 0.02);
+          }
+        }
+        const k = Math.min(1, dt * 4.5);
+        pm.airspeed = lerp(pm.airspeed, tSpd, k);
+        pm.altitude = lerp(pm.altitude, tAlt, k);
+        pm.pitch = lerp(pm.pitch, tPitch, k);
+        pm.roll = lerp(pm.roll, tRoll, k);
+        pm.heading = (pm.heading + hRate * dt + 360) % 360;
+
+        const ampX = p >= 0.90 ? 0.05 : (p >= 0.60 ? 0.32 : 0.22);
+        const ampY = p >= 0.90 ? 0.03 : (p >= 0.60 ? 0.18 : 0.14);
+        const prevEx = pm.enemyX;
+        pm.enemyX = lerp(pm.enemyX, Math.sin(t * 1.0) * ampX, k);
+        pm.enemyY = lerp(pm.enemyY, Math.sin(t * 1.5 + 0.6) * ampY - 0.04, k);
+        pm.enemyRoll = lerp(pm.enemyRoll, (pm.enemyX - prevEx) * 32, k);
+
+        for (const s of fighterStars) {
+          s.z -= dt * 0.4;
+          if (s.z <= 0.05) { s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; s.z = 1.05; }
+        }
+        if (pm.fox2Active) {
+          pm.fox2Timer += dt;
+          if (pm.fox2Timer >= 0.65 && !pm.fox2Hit) {
+            pm.fox2Hit = true;
+            pm.explosions = Array.from({ length: 24 }, () => {
+              const a = Math.random() * Math.PI * 2, sp = Math.random() * 120 + 40;
+              return { x: 0, y: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1 };
+            });
+          }
+          if (pm.fox2Hit) {
+            pm.explosions.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life = Math.max(0, pt.life - dt * 1.2); });
+          }
+        }
+      }
+
+      if (theme === 'glass' && pm.mode === 'focus') {
+        if ((pm.running || p > 0) && Math.random() < dt * 2.2 && p < 1) {
+          pm.droplets.push({ x: (Math.random() - 0.5) * 54, y: -110, vy: 140 + Math.random() * 60 });
+        }
+        for (let i = pm.droplets.length - 1; i >= 0; i--) {
+          const d = pm.droplets[i];
+          d.y += d.vy * dt;
+          const surfaceY = 80 - p * 125;
+          if (d.y >= surfaceY) {
+            pm.ripples.push({ x: d.x, y: surfaceY, r: 2, life: 1 });
+            pm.droplets.splice(i, 1);
+          }
+        }
+        for (let i = pm.ripples.length - 1; i >= 0; i--) {
+          const rp = pm.ripples[i];
+          rp.r += dt * 45;
+          rp.life -= dt * 1.6;
+          if (rp.life <= 0) pm.ripples.splice(i, 1);
+        }
+      }
+
+      if (theme === 'rpg' && pm.mode === 'focus') {
+        const step = Math.floor(p * 10);
+        if (step > pm.lastSlashPct && p < 1) { pm.lastSlashPct = step; pm.slashTimer = 0.35; }
+        if (pm.slashTimer > 0) pm.slashTimer = Math.max(0, pm.slashTimer - dt);
+      }
+    }
+
+    function drawPomoCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = Math.max(260, Math.floor(rect.width));
+      const H = Math.max(220, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const pm = ui.pomo;
+      const p = pm.progress;
+      const totalSec = (pm.mode === 'focus' ? pm.focusMins : pm.breakMins) * 60;
+      const timeStr = formatClock(totalSec * (1 - p));
+      const theme = appData.theme;
+
+      if (theme === 'muji') drawMujiPomo(ctx, W, H, p, timeStr, pm);
+      else if (theme === 'matcha') drawMatchaPomo(ctx, W, H, p, timeStr, pm);
+      else if (theme === 'fighter') drawFighterPomo(ctx, W, H, p, timeStr, pm);
+      else if (theme === 'glass') drawGlassPomo(ctx, W, H, p, timeStr, pm);
+      else if (theme === 'blueprint') drawBlueprintPomo(ctx, W, H, p, timeStr, pm);
+      else drawRpgPomo(ctx, W, H, p, timeStr, pm);
+    }
+
+    function drawMujiPomo(ctx, W, H, p, timeStr, pm) {
+      ctx.fillStyle = '#fcfbf7';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(139, 111, 71, 0.14)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 22) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(184, 66, 51, 0.25)';
+      ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(32, H); ctx.stroke();
+
+      ctx.fillStyle = '#8b6f47';
+      ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(pm.mode === 'focus' ? 'STUDY NOTE // FOCUS' : '栞（しおり）を挟む // BREAK', 44, 28);
+
+      ctx.fillStyle = '#2c2a27';
+      ctx.font = '800 40px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(timeStr, W / 2, 82);
+
+      if (pm.mode === 'break') {
+        ctx.fillStyle = '#8b6f47';
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 22, 114); ctx.lineTo(W / 2 + 22, 114);
+        ctx.lineTo(W / 2 + 22, 220); ctx.lineTo(W / 2, 200); ctx.lineTo(W / 2 - 22, 220);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fcfbf7';
+        ctx.font = '700 14px Shippori Mincho, serif';
+        ctx.fillText('休', W / 2, 160);
+        ctx.fillStyle = '#6e6960';
+        ctx.font = '600 13px Noto Sans JP, sans-serif';
+        ctx.fillText('ページを閉じて、少し目を休めよう。', W / 2, H - 34);
+        return;
+      }
+
+      const msg = CRAFT_MESSAGES[pm.msgIndex % CRAFT_MESSAGES.length];
+      const visible = msg.slice(0, Math.max(1, Math.floor(msg.length * p)));
+      ctx.fillStyle = '#2c2a27';
+      ctx.font = '600 16px Shippori Mincho, serif'; ctx.textAlign = 'left';
+      const maxW = W - 88;
+      let line = '', y = 140;
+      for (const ch of visible) {
+        if (ctx.measureText(line + ch).width > maxW) { ctx.fillText(line, 44, y); line = ch; y += 30; }
+        else line += ch;
+      }
+      ctx.fillText(line, 44, y);
+      if (p < 1) {
+        ctx.fillStyle = '#8b6f47';
+        ctx.fillRect(44 + ctx.measureText(line).width + 3, y - 15, 2, 18);
+      }
+
+      ctx.strokeStyle = '#d6cfc2'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(44, H - 30); ctx.lineTo(W - 44, H - 30); ctx.stroke();
+      ctx.strokeStyle = '#8b6f47';
+      ctx.beginPath(); ctx.moveTo(44, H - 30); ctx.lineTo(44 + (W - 88) * p, H - 30); ctx.stroke();
+    }
+
+    function drawMatchaPomo(ctx, W, H, p, timeStr, pm) {
+      ctx.fillStyle = '#f5f4ee'; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H * 0.58;
+      ctx.fillStyle = '#3d6347'; ctx.font = '700 13px Shippori Mincho, serif'; ctx.textAlign = 'center';
+      ctx.fillText(pm.mode === 'focus' ? '一服を点てる' : '一服（いっぷく）', cx, 28);
+      ctx.fillStyle = '#1f2922'; ctx.font = '800 36px JetBrains Mono, monospace';
+      ctx.fillText(timeStr, cx, 72);
+
+      if (p >= 0.8 || pm.mode === 'break') {
+        ctx.strokeStyle = 'rgba(61, 99, 71, 0.35)'; ctx.lineWidth = 2.5;
+        for (let i = -1; i <= 1; i++) {
+          const sx = cx + i * 26, off = Math.sin(pm.animTime * 2.5 + i) * 6;
+          ctx.beginPath(); ctx.moveTo(sx, cy - 52); ctx.quadraticCurveTo(sx + off, cy - 72, sx - off, cy - 92); ctx.stroke();
+        }
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - 74, cy - 40); ctx.lineTo(cx + 74, cy - 40);
+      ctx.bezierCurveTo(cx + 74, cy + 36, cx + 44, cy + 54, cx, cy + 54);
+      ctx.bezierCurveTo(cx - 44, cy + 54, cx - 74, cy + 36, cx - 74, cy - 40);
+      ctx.closePath();
+      ctx.fillStyle = '#e6ebe2'; ctx.fill();
+      ctx.save(); ctx.clip();
+      const level = pm.mode === 'break' ? 0.85 : Math.max(0.08, p * 0.88);
+      const topY = (cy + 54) - level * 94;
+      ctx.fillStyle = '#3d6347'; ctx.fillRect(cx - 80, topY, 160, 110);
+      ctx.fillStyle = '#74a17e'; ctx.beginPath(); ctx.ellipse(cx, topY, 70, 9, 0, 0, Math.PI * 2); ctx.fill();
+      if (pm.mode === 'focus' && pm.running && p < 1) {
+        ctx.strokeStyle = 'rgba(245, 244, 238, 0.7)'; ctx.lineWidth = 2;
+        const angle = pm.animTime * 5;
+        ctx.beginPath(); ctx.ellipse(cx + Math.cos(angle) * 14, topY, 24, 4, 0, 0, Math.PI * 1.5); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#2d4734'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#2d4734'; ctx.fillRect(cx - 30, cy + 54, 60, 10);
+      ctx.restore();
+
+      if (p >= 1 && pm.mode === 'focus') {
+        ctx.strokeStyle = '#c04838'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(cx + 84, cy - 32, 36, 36);
+        ctx.fillStyle = '#c04838'; ctx.font = '800 20px Shippori Mincho, serif'; ctx.textAlign = 'center';
+        ctx.fillText('完', cx + 102, cy - 7);
+      }
+    }
+
+    function drawFighterPomo(ctx, W, H, p, timeStr, pm) {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#02060c'); grad.addColorStop(1, '#07141f');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+      const green = '#39ff14', amber = '#ffb000';
+      const isLock = pm.mode === 'focus' && p >= 0.90 && !pm.fox2Hit;
+      const phaseColor = isLock ? amber : green;
+
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-pm.roll * 0.35);
+      for (const s of fighterStars) {
+        const sx = (s.x / s.z) * (W * 0.42), sy = (s.y / s.z) * (H * 0.42) + pm.pitch * 2.5;
+        ctx.fillStyle = `rgba(180,235,255,${Math.max(0, Math.min(0.6, (1 - s.z) * 0.8))})`;
+        ctx.beginPath(); ctx.arc(sx, sy, s.s, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      const setHud = (col, lw = 1.4, blur = 5) => { ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.shadowColor = col; ctx.shadowBlur = blur; };
+
+      const tapeW = Math.min(W * 0.5, 280);
+      ctx.save(); setHud(green, 1.3, 4);
+      ctx.beginPath(); ctx.rect(cx - tapeW / 2, 12, tapeW, 28); ctx.clip();
+      ctx.font = '700 10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      for (let d = Math.floor(pm.heading - 20); d <= Math.ceil(pm.heading + 20); d++) {
+        if (d % 5 !== 0) continue;
+        const x = cx + (d - pm.heading) * (tapeW / 36);
+        const norm = ((d % 360) + 360) % 360;
+        ctx.beginPath(); ctx.moveTo(x, 36); ctx.lineTo(x, norm % 10 === 0 ? 28 : 32); ctx.stroke();
+        if (norm % 10 === 0) ctx.fillText(norm === 0 ? 'N' : norm === 90 ? 'E' : norm === 180 ? 'S' : norm === 270 ? 'W' : String(norm / 10).padStart(2, '0'), x, 24);
+      }
+      ctx.restore();
+      ctx.save(); setHud(green, 1.3, 4); ctx.beginPath(); ctx.moveTo(cx - tapeW / 2, 36); ctx.lineTo(cx + tapeW / 2, 36); ctx.stroke(); ctx.restore();
+
+      const tapeH = Math.min(H * 0.52, 185);
+      const lx = Math.max(46, W * 0.13), rx = Math.min(W - 50, W * 0.87);
+      ctx.save(); setHud(green, 1.3, 4);
+      ctx.beginPath(); ctx.moveTo(lx, cy - tapeH / 2); ctx.lineTo(lx, cy + tapeH / 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx, cy - tapeH / 2); ctx.lineTo(rx, cy + tapeH / 2); ctx.stroke();
+      ctx.font = '700 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'right'; ctx.fillText(Math.round(pm.airspeed) + '', lx - 8, cy + 4);
+      ctx.textAlign = 'left'; ctx.fillText(Math.round(pm.altitude) + '', rx + 8, cy + 4);
+      ctx.font = '700 9px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.fillText('SPD', lx - 16, cy - tapeH / 2 - 8); ctx.fillText('ALT', rx + 18, cy - tapeH / 2 - 8);
+      ctx.restore();
+
+      ctx.save(); ctx.beginPath(); ctx.rect(W * 0.22, 46, W * 0.56, H - 96); ctx.clip();
+      ctx.translate(cx, cy); ctx.rotate(-pm.roll); setHud(green, 1.2, 4);
+      const ladW = Math.min(W * 0.24, 130);
+      for (let deg = -15; deg <= 20; deg += 5) {
+        const y = -(deg - pm.pitch) * 5;
+        ctx.setLineDash(deg < 0 ? [4, 3] : []);
+        ctx.beginPath(); ctx.moveTo(-ladW * 0.5, y); ctx.lineTo(-18, y); ctx.moveTo(18, y); ctx.lineTo(ladW * 0.5, y); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save(); setHud(green, 1.5, 5);
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.moveTo(cx - 15, cy); ctx.lineTo(cx - 6, cy); ctx.moveTo(cx + 6, cy); ctx.lineTo(cx + 15, cy);
+      ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy - 12); ctx.stroke(); ctx.restore();
+
+      if (pm.mode === 'focus') {
+        const ex = cx + pm.enemyX * (W * 0.36), ey = cy + pm.enemyY * (H * 0.32);
+        const sc = 0.3 + Math.pow(p, 1.3) * 1.8;
+        const blink = Math.floor(pm.animTime * 6) % 2 === 0;
+        if (!pm.fox2Hit) {
+          const tc = isLock ? (blink ? amber : '#ff3b3b') : green;
+          ctx.save(); ctx.translate(ex, ey); ctx.rotate(pm.enemyRoll); ctx.scale(sc, sc); setHud(tc, 1.3, isLock ? 8 : 4);
+          ctx.beginPath();
+          ctx.moveTo(-18, 2); ctx.lineTo(-3, -2); ctx.lineTo(0, -12); ctx.lineTo(3, -2); ctx.lineTo(18, 2);
+          ctx.lineTo(16, 5); ctx.lineTo(3, 2); ctx.lineTo(7, 9); ctx.lineTo(0, 10); ctx.lineTo(-7, 9);
+          ctx.lineTo(-3, 2); ctx.lineTo(-16, 5); ctx.closePath(); ctx.stroke(); ctx.restore();
+          const bsz = Math.max(20, 16 + sc * 13);
+          ctx.save(); setHud(tc, isLock ? 1.8 : 1.3, 6);
+          ctx.strokeRect(ex - bsz / 2, ey - bsz / 2, bsz, bsz);
+          ctx.font = '700 10px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+          ctx.fillText(`RNG ${(25 - p * 24.5).toFixed(1)}NM`, ex + bsz / 2 + 6, ey);
+          if (isLock && blink) { ctx.fillStyle = amber; ctx.fillText('SHOOT', ex + bsz / 2 + 6, ey + 13); }
+          ctx.restore();
+        }
+        if (pm.fox2Active) {
+          if (!pm.fox2Hit) {
+            const mt = Math.min(1, pm.fox2Timer / 0.65);
+            const mx = (cx + 20) + (ex - (cx + 20)) * mt, my = (H - 16) + (ey - (H - 16)) * mt;
+            ctx.save(); setHud(amber, 2.5, 10);
+            ctx.beginPath(); ctx.moveTo(cx + 20, H - 16); ctx.lineTo(mx, my); ctx.stroke();
+            ctx.font = '800 16px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText('FOX 2!', cx, H * 0.28); ctx.restore();
+          } else {
+            const age = pm.fox2Timer - 0.65;
+            if (age < 1.2) {
+              ctx.save(); ctx.strokeStyle = `rgba(255,176,0,${1 - age / 1.2})`; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(ex, ey, 12 + age * 110, 0, Math.PI * 2); ctx.stroke();
+              pm.explosions.forEach(pt => { if (pt.life > 0) { ctx.fillStyle = `rgba(255,190,60,${pt.life})`; ctx.fillRect(ex + pt.x, ey + pt.y, 2.5, 2.5); } });
+              ctx.restore();
+            }
+            ctx.save(); setHud(amber, 1.5, 10); ctx.font = '800 17px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+            ctx.fillText('SPLASH ONE // TARGET DESTROYED', cx, H * 0.28); ctx.restore();
+          }
+        }
+      } else {
+        ctx.save(); setHud(green, 1.3, 5); ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('REFUEL & REARM // AERIAL REFUELING', cx, H * 0.34); ctx.restore();
+      }
+
+      const phaseLabel = pm.mode === 'break' ? 'REFUEL & REARM' : p >= 1 ? 'SPLASH ONE' : p >= 0.90 ? 'LOCK ON' : p >= 0.60 ? 'DOGFIGHT' : p >= 0.25 ? 'INTERCEPT' : 'SCRAMBLE';
+      ctx.save(); setHud(phaseColor, 1, 6); ctx.font = '800 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`[ ${phaseLabel} ]`, cx, 58);
+      ctx.fillStyle = 'rgba(4, 12, 8, 0.72)'; ctx.fillRect(cx - 102, H - 62, 204, 50); ctx.strokeRect(cx - 102, H - 62, 204, 50);
+      ctx.fillStyle = phaseColor; ctx.font = '800 26px JetBrains Mono, monospace'; ctx.fillText(timeStr, cx, H - 30);
+      ctx.fillRect(cx - 88, H - 20, 176 * p, 4); ctx.restore();
+    }
+
+    function drawGlassPomo(ctx, W, H, p, timeStr, pm) {
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.5, '#1e1b4b'); bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H * 0.56;
+      const pulse = 0.25 + Math.sin(pm.animTime * 1.5) * 0.08;
+      const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, 150);
+      orb.addColorStop(0, `rgba(56, 189, 248, ${pulse})`); orb.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = orb; ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(pm.mode === 'focus' ? 'LUMINOUS VESSEL // FOCUS' : 'COOL DOWN // BREATHING AURORA', cx, 26);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 36px JetBrains Mono, monospace'; ctx.fillText(timeStr, cx, 68);
+
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.beginPath(); ctx.moveTo(-54, -58); ctx.lineTo(54, -58); ctx.lineTo(42, 80); ctx.lineTo(-42, 80); ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+      ctx.save(); ctx.clip();
+      const fillRatio = pm.mode === 'break' ? (0.4 + Math.sin(pm.animTime * 1.2) * 0.1) : p;
+      const surfY = 80 - fillRatio * 132;
+      const liq = ctx.createLinearGradient(0, surfY, 0, 80);
+      liq.addColorStop(0, 'rgba(56, 189, 248, 0.85)'); liq.addColorStop(1, 'rgba(139, 92, 246, 0.85)');
+      ctx.fillStyle = liq; ctx.fillRect(-60, surfY, 120, 150);
+      pm.ripples.forEach(rp => {
+        ctx.strokeStyle = `rgba(255,255,255,${rp.life})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(rp.x, surfY, rp.r, rp.r * 0.25, 0, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.restore();
+      pm.droplets.forEach(d => {
+        ctx.fillStyle = '#7dd3fc'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBlueprintPomo(ctx, W, H, p, timeStr, pm) {
+      ctx.fillStyle = '#0a244d'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      const cx = W / 2, cy = H * 0.56;
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 12px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(pm.mode === 'focus' ? 'CONSTRUCTION IN PROGRESS' : 'INSPECTION // 現場点検', cx, 26);
+
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, 102, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, 102, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+
+      const bW = 80, bH = 114;
+      const builtH = bH * (pm.mode === 'break' ? 1 : p);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8;
+      ctx.strokeRect(-bW / 2, 56 - builtH, bW, builtH);
+      const floors = Math.floor((builtH / bH) * 6);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)'; ctx.lineWidth = 1;
+      for (let i = 1; i <= floors; i++) {
+        const fy = 56 - (bH / 6) * i;
+        ctx.beginPath(); ctx.moveTo(-bW / 2, fy); ctx.lineTo(bW / 2, fy); ctx.stroke();
+      }
+      ctx.strokeStyle = '#fde047';
+      ctx.beginPath(); ctx.moveTo(bW / 2 + 12, 56); ctx.lineTo(bW / 2 + 12, 56 - builtH); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.font = '700 11px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`${Math.round(p * 100)}%`, bW / 2 + 18, 56 - builtH / 2 + 4);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 30px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(timeStr, cx, 64);
+    }
+
+    function drawRpgPomo(ctx, W, H, p, timeStr, pm) {
+      ctx.fillStyle = '#0d0f18'; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H * 0.52;
+      ctx.strokeStyle = '#f0f4ff'; ctx.lineWidth = 2;
+      ctx.strokeRect(12, 12, W - 24, H - 24);
+      ctx.strokeRect(17, 17, W - 34, H - 34);
+
+      if (pm.mode === 'break') {
+        ctx.fillStyle = '#facc15'; ctx.font = '800 14px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('▶ INN / CAMP - RESTING...', cx, 46);
+        ctx.fillStyle = '#f0f4ff'; ctx.font = '800 32px JetBrains Mono, monospace'; ctx.fillText(timeStr, cx, 88);
+        const flick = Math.sin(pm.animTime * 12) * 5;
+        ctx.fillStyle = '#92400e'; ctx.fillRect(cx - 28, cy + 42, 56, 12);
+        ctx.fillStyle = '#f97316'; ctx.fillRect(cx - 18, cy + 10 + flick, 36, 32 - flick);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(cx - 10, cy + 18 - flick * 0.5, 20, 24 + flick * 0.5);
+        ctx.fillStyle = '#98a4cc'; ctx.font = '700 12px JetBrains Mono, monospace'; ctx.fillText('HP & MP RECOVERING...', cx, H - 34);
+        return;
+      }
+
+      const hpRatio = Math.max(0, 1 - p);
+      ctx.fillStyle = '#facc15'; ctx.font = '800 13px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(p >= 1 ? '★ VICTORY! BOSS DEFEATED! ★' : '▶ BOSS BATTLE: EXAM DRAGON', cx, 44);
+
+      const barW = Math.min(W - 80, 280);
+      ctx.strokeStyle = '#f0f4ff'; ctx.lineWidth = 2; ctx.strokeRect(cx - barW / 2, 56, barW, 14);
+      ctx.fillStyle = hpRatio > 0.3 ? '#4ade80' : '#ff6b6b'; ctx.fillRect(cx - barW / 2 + 2, 58, (barW - 4) * hpRatio, 10);
+
+      if (p < 1) {
+        const hitShake = pm.slashTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+        const bob = Math.sin(pm.animTime * 3) * 5;
+        ctx.save(); ctx.translate(cx + hitShake, cy + 8 + bob);
+        ctx.fillStyle = pm.slashTimer > 0 ? '#ffffff' : '#818cf8';
+        ctx.fillRect(-34, -26, 68, 50); ctx.fillRect(-46, -12, 12, 26); ctx.fillRect(34, -12, 12, 26);
+        ctx.fillRect(-22, -38, 12, 12); ctx.fillRect(10, -38, 12, 12);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-18, -10, 10, 10); ctx.fillRect(8, -10, 10, 10);
+        ctx.restore();
+        if (pm.slashTimer > 0) {
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx - 48, cy - 28); ctx.lineTo(cx + 48, cy + 38); ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = '#4ade80'; ctx.font = '800 19px JetBrains Mono, monospace';
+        ctx.fillText(`+${pm.focusMins * 20} EXP GAINED!`, cx, cy + 16);
+      }
+
+      ctx.fillStyle = '#f0f4ff'; ctx.font = '800 30px JetBrains Mono, monospace'; ctx.fillText(timeStr, cx, H - 34);
+    }
+
+    // =========================================================================
+    // 11. データ管理（エクスポート・インポート・リセット）
+    // =========================================================================
+    function downloadJson() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `testmate_hub_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      URL.revokeObjectURL(url); showToast('JSONファイルを保存しました');
+    }
+    function uploadJson(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = (ev) => applyJsonImport(ev.target.result); r.readAsText(f);
+    }
+    function applyJsonImport(raw) {
+      try {
+        const p = JSON.parse((raw || '').trim());
+        if (p && Array.isArray(p.exams) && p.exams.length > 0 && Array.isArray(p.quizSets)) {
+          if (p.theme === 'craft') p.theme = 'muji';
+          if (!THEMES.some(t => t.id === p.theme)) p.theme = 'muji';
+          appData = p;
+          saveState(); applyTheme(appData.theme, true); showToast('データを復元しました');
+        } else showToast('無効なJSON形式です', true);
+      } catch { showToast('JSONの読み込みに失敗しました', true); }
+    }
+    function confirmResetAll() {
+      showConfirmModal({
+        title: '全データを初期化しますか？',
+        message: 'すべてのテスト日程・問題・EXP記録が消去され、空の状態に戻ります。',
+        confirmLabel: '初期化する', danger: true,
+        onConfirm: () => {
+          const keep = appData.theme;
+          appData = createEmptyState(); appData.theme = keep;
+          ui.manageDayFilter = 'all'; ui.quizSubjectFilter = 'all'; ui.quizView = 'list';
+          saveState(); render(); showToast('全データを初期化しました');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 12. 全6ビューの描画（ホーム・テスト管理・暗記・ポモドーロ・テーマ・データ）
+    // =========================================================================
+    function render() {
+      const navMeta = NAV_ITEMS.find(n => n.id === ui.view) || NAV_ITEMS[0];
+      document.getElementById('header-view-label').textContent = `${navMeta.icon} ${navMeta.label}`;
+      if (ui.drawerOpen) renderNavDrawerList();
+
+      const root = document.getElementById('app-root');
+      let html = '';
+      if (ui.view === 'home') html = renderHomeView();
+      else if (ui.view === 'manage') html = renderManageView();
+      else if (ui.view === 'quiz') html = ui.quizView === 'study' ? renderQuizStudyView() : renderQuizListView();
+      else if (ui.view === 'pomo') html = renderPomoView();
+      else if (ui.view === 'theme') html = renderThemeView();
+      else if (ui.view === 'data') html = renderDataView();
+
+      root.innerHTML = `<div class="main-wrap">${html}</div>`;
+      renderFocusOverlay();
+    }
+
+    // --- 🏠 ホーム画面（デフォルトランディング） ---
+    function renderHomeView() {
+      const exam = getCurrentExam();
+      const left = getDaysRemaining(exam.startDate);
+      const cdVal = left === null ? '未設定' : left > 0 ? `あと${left}日` : left === 0 ? '本日！' : `${Math.abs(left)}日目`;
+      const cdSub = exam.startDate ? `${exam.name}` : 'テスト管理で設定';
+
+      const revCount = getTotalReviewCount();
+      const totalQ = getTotalQuestionCount();
+      const tasks = getCompletedTaskCount();
+      const curTheme = THEMES.find(t => t.id === appData.theme) || THEMES[0];
+
+      return `
+        <!-- ヒーロー：現在テーマ専用の積み上げウィジェット -->
+        ${renderProgressWidget()}
+
+        <!-- コンパクト・サマリーストリップ -->
+        <section class="grid-4">
+          <div class="tm-card summary-tile" style="cursor: pointer;" onclick="navigateTo('manage')">
+            <span class="summary-label">📅 テスト本番まで</span>
+            <span class="summary-val" style="color: var(--accent);">${cdVal}</span>
+            <span class="summary-sub">${esc(cdSub)}</span>
+          </div>
+          <div class="tm-card summary-tile" style="cursor: pointer;" onclick="${revCount > 0 ? "startQuizSession({ mode: 'all_review' })" : "navigateTo('quiz')"}">
+            <span class="summary-label">🔥 要復習 (✕)</span>
+            <span class="summary-val" style="color: ${revCount > 0 ? 'var(--danger)' : 'var(--text-main)'};">${revCount} 問</span>
+            <span class="summary-sub">${revCount > 0 ? 'タップで一気に潰す' : '復習ゼロ！'}</span>
+          </div>
+          <div class="tm-card summary-tile" style="cursor: pointer;" onclick="navigateTo('manage')">
+            <span class="summary-label">✓ 完了タスク</span>
+            <span class="summary-val">${tasks.done} <span style="font-size: 13px; color: var(--text-muted);">/ ${tasks.total}</span></span>
+            <span class="summary-sub">科目 ${exam.subjects.length}件</span>
+          </div>
+          <div class="tm-card summary-tile" style="cursor: pointer;" onclick="navigateTo('pomo')">
+            <span class="summary-label">🍅 ポモドーロ</span>
+            <span class="summary-val">${appData.pomodoroCount} 本</span>
+            <span class="summary-sub">${ui.pomo.running ? '稼働中' : `${ui.pomo.focusMins}/${ui.pomo.breakMins}分設定`}</span>
+          </div>
+        </section>
+
+        <!-- ナビゲーション・グリッドカード（ホームから全画面へ直接移動） -->
+        <section>
+          <h2 class="heading-font" style="font-size: 14px; font-weight: 800; color: var(--text-muted); margin-bottom: 10px;">メニュー</h2>
+          <div class="grid-3">
+            <button class="tm-card home-nav-card" onclick="navigateTo('manage')">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 22px;">📅</span>
+                <span class="badge badge-muted">${exam.subjects.length}科目</span>
+              </div>
+              <div>
+                <div class="heading-font" style="font-size: 15px; font-weight: 800;">テスト管理</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">日程・範囲・提出物・チェックリスト</div>
+              </div>
+            </button>
+
+            <button class="tm-card home-nav-card" onclick="navigateTo('quiz')">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 22px;">⚡</span>
+                ${revCount > 0 ? `<span class="badge badge-danger">✕ ${revCount}</span>` : `<span class="badge badge-muted">${totalQ}問</span>`}
+              </div>
+              <div>
+                <div class="heading-font" style="font-size: 15px; font-weight: 800;">暗記・小テスト</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">単語カード・4択・コピペ一括登録</div>
+              </div>
+            </button>
+
+            <button class="tm-card home-nav-card" onclick="navigateTo('pomo')">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 22px;">🍅</span>
+                <span class="badge">${ui.pomo.running ? '稼働中' : `${ui.pomo.focusMins}分`}</span>
+              </div>
+              <div>
+                <div class="heading-font" style="font-size: 15px; font-weight: 800;">ポモドーロ</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">6テーマ専用60fps集中タイマー</div>
+              </div>
+            </button>
+
+            <button class="tm-card home-nav-card" onclick="navigateTo('theme')">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 22px;">🎨</span>
+                <span class="badge badge-muted">${esc(curTheme.name)}</span>
+              </div>
+              <div>
+                <div class="heading-font" style="font-size: 15px; font-weight: 800;">テーマ着せ替え</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">厳選6世界観＆専用積み上げ演出</div>
+              </div>
+            </button>
+
+            <button class="tm-card home-nav-card" onclick="navigateTo('data')">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 22px;">💾</span>
+                <span class="badge badge-muted">JSON</span>
+              </div>
+              <div>
+                <div class="heading-font" style="font-size: 15px; font-weight: 800;">データ管理</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">バックアップ・復元・EXP動作テスト</div>
+              </div>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- 📅 テスト管理ビュー ---
+    function renderManageView() {
+      const exam = getCurrentExam();
+      const left = getDaysRemaining(exam.startDate);
+      const cdText = left === null ? '開始日未設定' : left > 0 ? `あと ${left} 日` : left === 0 ? '本日スタート！' : `開始から ${Math.abs(left)} 日目`;
+      const days = [];
+      exam.subjects.forEach(s => { if (s.day && !days.includes(s.day)) days.push(s.day); });
+      const visibleSubs = ui.manageDayFilter === 'all' ? exam.subjects : exam.subjects.filter(s => s.day === ui.manageDayFilter);
+
+      return `
+        <div class="view-top-bar">
+          <button class="btn btn-sm" onclick="navigateTo('home')">← ホーム</button>
+          <span class="badge">${cdText}</span>
+        </div>
+
+        <section class="tm-card" style="padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <select class="select" style="width: auto; font-weight: 700; padding: 6px 10px;" onchange="changeExam(this.value)">
+              ${appData.exams.map(e => `<option value="${e.id}" ${e.id === exam.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+            </select>
+            <button class="btn btn-sm" onclick="openNewExamModal()">＋ 新しいテスト</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 11.5px; color: var(--text-muted);">1日目:</span>
+            <input type="date" class="input" style="width: auto; padding: 5px 8px; font-size: 12px;" value="${esc(exam.startDate)}" onchange="updateExamStartDate(this.value)" />
+          </div>
+        </section>
+
+        ${exam.subjects.length === 0 ? `
+          <section class="tm-card" style="padding: 32px 18px; text-align: center;">
+            <div class="heading-font" style="font-size: 16px; font-weight: 800; margin-bottom: 8px;">まずはテスト日程と科目を登録しよう</div>
+            <p style="font-size: 12.5px; color: var(--text-muted); max-width: 420px; margin: 0 auto 16px;">
+              プライバシー保護のため初期データは空です。Geminiに作らせたリストをコピペすれば全科目を一括登録できます。
+            </p>
+            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="openBulkSubjectModal()">＋ 科目・日程をコピペ一括追加</button>
+              <button class="btn" onclick="openManualSubjectModal()">＋ 手動で追加</button>
+            </div>
+          </section>
+        ` : `
+          <section style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div class="pill-wrap">
+                <button class="btn btn-sm ${ui.manageDayFilter === 'all' ? 'btn-primary' : ''}" onclick="ui.manageDayFilter='all'; render();">すべて (${exam.subjects.length})</button>
+                ${days.map(d => `<button class="btn btn-sm ${ui.manageDayFilter === d ? 'btn-primary' : ''}" onclick="ui.manageDayFilter='${esc(d)}'; render();">${esc(d)}</button>`).join('')}
+              </div>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button class="btn btn-sm btn-primary" onclick="openBulkSubjectModal()">＋ コピペ一括追加</button>
+                <button class="btn btn-sm" onclick="openManualSubjectModal()">＋ 手動追加</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              ${visibleSubs.map(sub => {
+                const dC = sub.checklist.filter(c => c.done).length, tC = sub.checklist.length;
+                const qC = appData.quizSets.filter(qs => qs.subject === sub.name).reduce((a, b) => a + b.questions.length, 0);
+                return `
+                  <div class="tm-card" style="padding: 14px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;" onclick="openSubjectDrawer('${sub.id}')">
+                    <div>
+                      <span class="badge badge-muted">${esc(sub.day)}</span>
+                      <h3 class="heading-font" style="font-size: 15px; font-weight: 800; margin: 6px 0 4px;">${esc(sub.name)}</h3>
+                      <p style="font-size: 12px; color: var(--text-muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${sub.scope ? esc(sub.scope) : '範囲未入力'}</p>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border-color); font-size: 11.5px;">
+                      <span style="color: var(--text-muted);">タスク ${dC}/${tC}</span>
+                      <button class="btn btn-sm" onclick="event.stopPropagation(); jumpToSubjectQuiz('${esc(sub.name)}')">⚡ 暗記へ ${qC > 0 ? `(${qC})` : ''}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `}
+
+        <section class="tm-card" style="padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <h2 class="heading-font" style="font-size: 15px; font-weight: 800;">📄 提出物管理 (+200 EXP)</h2>
+            <button class="btn btn-sm" onclick="openSubmissionModal()">＋ 提出物を追加</button>
+          </div>
+          ${exam.submissions.length === 0 ? `<div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px;">登録されている提出物はありません</div>` : `
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              ${exam.submissions.map(sm => `
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color); flex-wrap: wrap;">
+                  <label style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; cursor: pointer; font-size: 13px;">
+                    <input type="checkbox" ${sm.done ? 'checked' : ''} onchange="toggleSubmission('${sm.id}')" style="width: 16px; height: 16px; accent-color: var(--accent);" />
+                    <span class="badge badge-muted">${esc(sm.subject)}</span>
+                    <span style="${sm.done ? 'text-decoration: line-through; opacity: 0.6;' : 'font-weight: 600;'}">${esc(sm.title)}</span>
+                  </label>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    ${sm.dueDate ? `<span style="font-size: 11px; color: var(--text-muted);">締切 ${esc(sm.dueDate)}</span>` : ''}
+                    <button class="btn btn-sm" style="padding: 2px 6px;" onclick="deleteSubmission('${sm.id}')">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    // --- ⚡ 暗記・小テスト（一覧ビュー） ---
+    function renderQuizListView() {
+      const subjects = getKnownSubjects();
+      const revTotal = getTotalReviewCount();
+      const visible = ui.quizSubjectFilter === 'all' ? appData.quizSets : appData.quizSets.filter(s => s.subject === ui.quizSubjectFilter);
+
+      return `
+        <div class="view-top-bar">
+          <button class="btn btn-sm" onclick="navigateTo('home')">← ホーム</button>
+          <button class="btn btn-sm btn-primary" onclick="openQuizSetModal()">＋ 問題セットをコピペ追加</button>
+        </div>
+
+        ${revTotal > 0 ? `
+          <section class="tm-card" style="padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-color: var(--danger);">
+            <span style="font-size: 13px; font-weight: 700; color: var(--danger);">🔥 全科目に要復習 (✕) が ${revTotal} 問あります</span>
+            <button class="btn btn-sm btn-danger" onclick="startQuizSession({ mode: 'all_review' })">全科目の要復習 (✕) を一気に潰す →</button>
+          </section>
+        ` : ''}
+
+        <section class="pill-wrap">
+          <button class="btn btn-sm ${ui.quizSubjectFilter === 'all' ? 'btn-primary' : ''}" onclick="ui.quizSubjectFilter='all'; render();">すべて (${appData.quizSets.length})</button>
+          ${subjects.map(sub => `<button class="btn btn-sm ${ui.quizSubjectFilter === sub ? 'btn-primary' : ''}" onclick="ui.quizSubjectFilter='${esc(sub)}'; render();">${esc(sub)}</button>`).join('')}
+        </section>
+
+        ${visible.length === 0 ? `
+          <section class="tm-card" style="padding: 32px 18px; text-align: center;">
+            <div class="heading-font" style="font-size: 16px; font-weight: 800; margin-bottom: 8px;">問題セットがまだありません</div>
+            <p style="font-size: 12.5px; color: var(--text-muted); max-width: 420px; margin: 0 auto 16px;">
+              <code>問題文 | 解答 | 補足</code> の形式で貼り付けるだけで、単語カードと4択クイズがすぐに使えます。
+            </p>
+            <button class="btn btn-primary" onclick="openQuizSetModal()">＋ 問題セットをコピペ追加</button>
+          </section>
+        ` : `
+          <div class="grid-2">
+            ${visible.map(set => {
+              const tot = set.questions.length;
+              const mas = set.questions.filter(q => q.status === 'mastered').length;
+              const rev = set.questions.filter(q => q.status === 'review').length;
+              const pct = tot ? Math.round((mas / tot) * 100) : 0;
+              return `
+                <div class="tm-card" style="padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px;">
+                      <span class="badge">${esc(set.subject)}</span>
+                      <button class="btn btn-sm" onclick="openQuizSetModal('${set.id}')">編集</button>
+                    </div>
+                    <h3 class="heading-font" style="font-size: 15px; font-weight: 800; margin-bottom: 8px;">${esc(set.title)}</h3>
+                    <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;">
+                      <span>◯ ${mas} ／ ✕ ${rev} ／ 全 ${tot}問</span><strong>${pct}%</strong>
+                    </div>
+                    <div class="bar-track" style="height: 8px;"><div class="bar-fill" style="width: ${pct}%;"></div></div>
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" style="flex: 1;" onclick="startQuizSession({ mode: 'set', targetId: '${set.id}', format: 'card' })">▶ 単語カード</button>
+                    <button class="btn" onclick="startQuizSession({ mode: 'set', targetId: '${set.id}', format: 'quiz' })">4択</button>
+                    ${rev > 0 ? `<button class="btn btn-danger" onclick="startQuizSession({ mode: 'set', targetId: '${set.id}', filter: 'review', format: 'card' })">✕復習</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // --- ⚡ 暗記・小テスト（演習ビュー） ---
+    function renderQuizStudyView() {
+      const s = ui.session;
+      const bar = `
+        <section class="tm-card" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <button class="btn btn-sm" onclick="ui.quizView='list'; render();">← 一覧へ</button>
+            <div class="heading-font" style="font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(s.title)}</div>
+            <span class="badge">${s.queue.length ? `${Math.min(s.currentIndex + 1, s.queue.length)} / ${s.queue.length}` : '0 / 0'}</span>
+          </div>
+          <div class="pill-wrap">
+            <button class="btn btn-sm ${s.format === 'card' ? 'btn-primary' : ''}" onclick="updateSessionOpt('format', 'card')">単語カード</button>
+            <button class="btn btn-sm ${s.format === 'quiz' ? 'btn-primary' : ''}" onclick="updateSessionOpt('format', 'quiz')">4択クイズ</button>
+            <button class="btn btn-sm ${s.direction === 'normal' ? 'btn-primary' : ''}" onclick="updateSessionOpt('direction', 'normal')">通常</button>
+            <button class="btn btn-sm ${s.direction === 'reverse' ? 'btn-primary' : ''}" onclick="updateSessionOpt('direction', 'reverse')">逆パターン</button>
+            <button class="btn btn-sm ${s.filter === 'all' ? 'btn-primary' : ''}" onclick="updateSessionOpt('filter', 'all')">全問</button>
+            <button class="btn btn-sm ${s.filter === 'review' ? 'btn-danger' : ''}" onclick="updateSessionOpt('filter', 'review')">要復習(✕)のみ</button>
+            <button class="btn btn-sm ${s.shuffle ? 'btn-primary' : ''}" onclick="updateSessionOpt('shuffle', ${!s.shuffle})">🔀 シャッフル${s.shuffle ? 'ON' : 'OFF'}</button>
+          </div>
+        </section>
+      `;
+
+      if (s.queue.length === 0) {
+        return `${bar}<section class="tm-card" style="padding: 36px; text-align: center;">
+          <div class="heading-font" style="font-size: 16px; font-weight: 800; margin-bottom: 12px;">対象の問題はありません！</div>
+          <button class="btn btn-primary" onclick="updateSessionOpt('filter', 'all')">全問で出題</button>
+        </section>`;
+      }
+
+      if (s.finished) {
+        return `${bar}<section class="tm-card" style="padding: 30px 18px; text-align: center;">
+          <div class="heading-font" style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">🎉 1周お疲れさまでした！</div>
+          <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">〇 ${s.stats.mastered} ／ ✕ ${s.stats.review} ／ 獲得 +${s.stats.earnedExp} EXP</div>
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            ${s.stats.review > 0 ? `<button class="btn btn-danger" onclick="updateSessionOpt('filter', 'review')">要復習だけもう1周</button>` : ''}
+            <button class="btn btn-primary" onclick="updateSessionOpt('filter', 'all')">もう一度全問</button>
+            <button class="btn" onclick="ui.quizView='list'; render();">一覧へ戻る</button>
+          </div>
+        </section>`;
+      }
+
+      const entry = s.queue[s.currentIndex];
+      const item = findQuestion(entry.setId, entry.qId);
+      const front = s.direction === 'normal' ? item.question : item.answer;
+      const back = s.direction === 'normal' ? item.answer : item.question;
+
+      if (s.format === 'card') {
+        return `${bar}
+          <section class="tm-card flashcard" onclick="ui.session.flipped = !ui.session.flipped; render();">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="badge">${s.flipped ? '解答' : '問題'}</span>
+              <span style="font-size: 11px; color: var(--text-muted);">${esc(entry.setTitle)}</span>
+            </div>
+            <div style="padding: 18px 6px;">
+              <div class="heading-font" style="font-size: 20px; font-weight: 800; word-break: break-word;">${esc(s.flipped ? back : front)}</div>
+              ${s.flipped && item.note ? `<div style="margin-top: 12px; font-size: 12.5px; color: var(--text-muted); padding: 8px 12px; background: var(--bg-surface); border-radius: var(--radius-sm); display: inline-block;">💡 ${esc(item.note)}</div>` : ''}
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted);">${s.flipped ? 'タップして問題に戻る' : 'タップ（またはSpace）で解答を表示'}</div>
+          </section>
+          <div class="grid-2">
+            <button class="btn btn-danger" style="padding: 14px; font-size: 14px;" onclick="markFlashcard('review')">✕ 要復習</button>
+            <button class="btn btn-primary" style="padding: 14px; font-size: 14px;" onclick="markFlashcard('mastered')">〇 覚えた (+50 EXP)</button>
+          </div>
+        `;
+      }
+
+      const answered = s.selectedChoice !== null;
+      return `${bar}
+        <section class="tm-card" style="padding: 20px;">
+          <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;">${esc(entry.setTitle)}</div>
+          <div class="heading-font" style="font-size: 18px; font-weight: 800; word-break: break-word;">${esc(front)}</div>
+        </section>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${s.choices.map((ch, idx) => {
+            let cls = '';
+            if (answered) {
+              if (ch === back) cls = 'correct';
+              else if (idx === s.selectedChoice) cls = 'wrong';
+              else cls = 'dimmed';
+            }
+            return `<button class="choice-btn ${cls}" ${answered ? 'disabled' : ''} onclick="selectChoice(${idx})">
+              <span class="badge badge-muted">${idx + 1}</span>
+              <span style="flex: 1; word-break: break-word;">${esc(ch)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${answered ? `
+          <section class="tm-card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <strong style="font-size: 13.5px; color: ${s.answeredCorrectly ? 'var(--success)' : 'var(--danger)'};">
+                ${s.answeredCorrectly ? '🎉 正解！（〇 覚えた）' : '✕ 不正解（✕ 要復習にマーク）'}
+              </strong>
+              ${s.answeredCorrectly && item.status === 'mastered' ? `<button class="btn btn-sm btn-danger" onclick="overrideToReview()">迷ったので ✕ 要復習にする</button>` : ''}
+            </div>
+            ${item.note ? `<div style="font-size: 12.5px; color: var(--text-muted);">💡 ${esc(item.note)}</div>` : ''}
+            <button class="btn btn-primary" style="width: 100%; padding: 11px;" onclick="nextQuizQuestion()">次の問題へ →</button>
+          </section>
+        ` : ''}
+      `;
+    }
+
+    // --- 🍅 ポモドーロビュー ---
+    function renderPomoView() {
+      const pm = ui.pomo;
+      const tasks = getActiveChecklistTasks();
+      return `
+        <div class="view-top-bar">
+          <button class="btn btn-sm" onclick="navigateTo('home')">← ホーム</button>
+          <button class="btn btn-sm" onclick="openFocusOverlay(true)">⛶ 集中全画面</button>
+        </div>
+
+        <section class="pomo-stage-wrap">
+          <canvas id="pomoCanvas"></canvas>
+        </section>
+
+        <section class="tm-card" style="padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="togglePomoRun()">${pm.running && !pm.demoMode ? '⏸ 一時停止' : '▶ スタート'}</button>
+              <button class="btn" onclick="resetPomo()">↺ リセット</button>
+              <button class="btn ${pm.demoMode && pm.running ? 'btn-danger' : ''}" onclick="togglePomoDemo15()">${pm.demoMode && pm.running ? '⏹ デモ停止' : '⚡ 15秒早送りデモ'}</button>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-sm ${pm.mode === 'focus' ? 'btn-primary' : ''}" onclick="switchPomoMode('focus')">集中モード</button>
+              <button class="btn btn-sm ${pm.mode === 'break' ? 'btn-primary' : ''}" onclick="switchPomoMode('break')">休憩モード</button>
+              <button class="btn btn-sm" onclick="toggleSound()">${appData.soundEnabled ? '🔊 音: ON' : '🔇 音: OFF'}</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border-color);">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+              <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 700;">プリセット:</span>
+              <button class="btn btn-sm ${pm.focusMins === 25 && pm.breakMins === 5 ? 'btn-primary' : ''}" onclick="setPomoPreset(25, 5)">25 / 5分</button>
+              <button class="btn btn-sm ${pm.focusMins === 50 && pm.breakMins === 10 ? 'btn-primary' : ''}" onclick="setPomoPreset(50, 10)">50 / 10分</button>
+              <button class="btn btn-sm ${pm.focusMins === 15 && pm.breakMins === 3 ? 'btn-primary' : ''}" onclick="setPomoPreset(15, 3)">15 / 3分</button>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <span style="font-size: 11.5px; color: var(--text-muted);">カスタム(分):</span>
+              <input id="pomo-custom-f" type="number" class="input" value="${pm.focusMins}" style="width: 58px; padding: 4px 6px; font-size: 12px;" />
+              <span>/</span>
+              <input id="pomo-custom-b" type="number" class="input" value="${pm.breakMins}" style="width: 58px; padding: 4px 6px; font-size: 12px;" />
+              <button class="btn btn-sm" onclick="applyCustomPomo()">適用</button>
+            </div>
+          </div>
+
+          <div style="padding-top: 10px; border-top: 1px solid var(--border-color);">
+            <label class="label">今やる1タスク（チェックリストから選択 or 自由入力）</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              ${tasks.length > 0 ? `
+                <select class="select" style="flex: 1; min-width: 180px;" onchange="if(this.value) { ui.pomo.linkedTask = this.value; render(); }">
+                  <option value="">-- チェックリストから選ぶ --</option>
+                  ${tasks.map(t => `<option value="${esc(t)}" ${pm.linkedTask === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+                </select>
+              ` : ''}
+              <input type="text" class="input" style="flex: 1; min-width: 180px;" value="${esc(pm.linkedTask)}" oninput="ui.pomo.linkedTask = this.value" placeholder="例：物理 コンデンサー課題" />
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- 🎨 テーマ着せ替えビュー ---
+    function renderThemeView() {
+      return `
+        <div class="view-top-bar">
+          <button class="btn btn-sm" onclick="navigateTo('home')">← ホーム</button>
+          <span class="badge">全6テーマ</span>
+        </div>
+
+        ${renderProgressWidget()}
+
+        <section class="grid-2">
+          ${THEMES.map(t => `
+            <button class="tm-card home-nav-card" style="border-color: ${appData.theme === t.id ? 'var(--accent)' : 'var(--border-color)'};" onclick="applyTheme('${t.id}')">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="badge ${t.group === 'Light' ? '' : 'badge-muted'}">${t.group}</span>
+                ${appData.theme === t.id ? '<span class="badge badge-success">✓ 適用中</span>' : '<span style="font-size: 11px; color: var(--text-muted);">タップで切替</span>'}
+              </div>
+              <div>
+                <div class="heading-font" style="font-size: 16px; font-weight: 800;">${esc(t.name)}</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">単位：${esc(t.unit)} ／ ${esc(t.desc)}</div>
+              </div>
+            </button>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    // --- 💾 データ管理ビュー ---
+    function renderDataView() {
+      return `
+        <div class="view-top-bar">
+          <button class="btn btn-sm" onclick="navigateTo('home')">← ホーム</button>
+          <span class="badge badge-muted">localStorage保存</span>
+        </div>
+
+        <section class="tm-card" style="padding: 18px; display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <h2 class="heading-font" style="font-size: 16px; font-weight: 800; margin-bottom: 4px;">💾 バックアップ・端末間移行</h2>
+            <p style="font-size: 12.5px; color: var(--text-muted); margin: 0;">
+              すべての学習データはブラウザ内のみに保存されます。PCとスマホ間でデータを移す場合は、下のJSONエクスポート／インポートを使ってください。
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <button class="btn" onclick="downloadJson()">⬇ JSONファイル保存</button>
+            <label class="btn" style="cursor: pointer;">⬆ JSONファイル読込<input type="file" accept=".json" onchange="uploadJson(event)" style="display:none;" /></label>
+          </div>
+
+          <div style="padding-top: 12px; border-top: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+              <label class="label" style="margin: 0;">JSONテキストでコピー / 復元</label>
+              <button class="btn btn-sm" onclick="if(copyText(JSON.stringify(appData))) showToast('JSONをコピーしました');">📋 現在のJSONをコピー</button>
+            </div>
+            <textarea id="import-json-ta" class="textarea" rows="4" placeholder="ここにJSONテキストを貼り付けて復元..."></textarea>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 8px;" onclick="applyJsonImport(document.getElementById('import-json-ta').value)">貼り付けたJSONから復元</button>
+          </div>
+
+          <div style="padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <button class="btn" onclick="awardExp(250, '⚡ 動作確認'); render();">⚡ +250 EXP 動作確認</button>
+            <button class="btn btn-danger" onclick="confirmResetAll()">🗑 全データ初期化</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFocusOverlay() {
+      const root = document.getElementById('focus-root');
+      if (!ui.pomo.focusOpen) { root.innerHTML = ''; return; }
+      const pm = ui.pomo;
+      root.innerHTML = `
+        <div class="focus-overlay">
+          <div style="max-width: 960px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span class="badge">${pm.linkedTask ? '🎯 ' + esc(pm.linkedTask) : 'FOCUS MODE'}</span>
+            <button class="btn btn-sm" onclick="openFocusOverlay(false)">✕ 全画面を閉じる</button>
+          </div>
+          <div class="focus-stage-wrap"><canvas id="focusCanvas"></canvas></div>
+          <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="togglePomoRun()">${pm.running && !pm.demoMode ? '⏸ 一時停止' : '▶ スタート'}</button>
+            <button class="btn" onclick="resetPomo()">↺ リセット</button>
+            <button class="btn" onclick="togglePomoDemo15()">${pm.demoMode && pm.running ? '⏹ デモ停止' : '⚡ 15秒デモ'}</button>
+            <button class="btn" onclick="toggleSound()">${appData.soundEnabled ? '🔊 音: ON' : '🔇 音: OFF'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. 起動
+    // =========================================================================
+    applyTheme(appData.theme || 'muji', true);
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
